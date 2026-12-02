@@ -283,6 +283,38 @@ export interface UpiCheckout {
   payment?: UpiPayment | null;
 }
 
+export interface PaymentConfig {
+  provider: string;
+  entry_fee_paise: number;
+  entry_fee_inr: number;
+  currency: string;
+  key_id?: string | null;
+  environment?: 'sandbox' | 'production' | string | null;
+}
+
+export interface CashfreeCheckoutSession {
+  provider: string;
+  order_id: string;
+  amount: number;
+  currency: string;
+  payment_record_id: string;
+  checkout: {
+    mode: string;
+    payment_session_id: string;
+    order_id: string;
+    environment?: 'sandbox' | 'production' | string;
+    cf_order_id?: string | number | null;
+  };
+}
+
+export interface VerifyPaymentResult {
+  message: string;
+  status: string;
+  payment_id: string;
+  order_id?: string | null;
+  package_activated: boolean;
+}
+
 export interface PaymentSettings {
   upi_id: string;
   display_name: string;

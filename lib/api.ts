@@ -11,9 +11,12 @@ import type {
   OverviewStats,
   PackagePlan,
   AdminPaymentList,
+  CashfreeCheckoutSession,
+  PaymentConfig,
   PaymentSettings,
   UpiCheckout,
   UpiPayment,
+  VerifyPaymentResult,
   Referral,
   RewardClaim,
   TokenResponse,
@@ -179,8 +182,36 @@ class ApiClient {
     return res.data;
   }
 
+  async getPaymentConfig(): Promise<PaymentConfig> {
+    return this.get<PaymentConfig>('/api/v1/payments/config');
+  }
+
+  async createPaymentOrder(): Promise<CashfreeCheckoutSession> {
+    return this.post<CashfreeCheckoutSession>('/api/v1/payments/create-order', {});
+  }
+
+  async verifyPayment(orderId: string): Promise<VerifyPaymentResult> {
+    return this.post<VerifyPaymentResult>('/api/v1/payments/verify', { order_id: orderId });
+  }
+
   async getUpiCheckout(): Promise<UpiCheckout> {
-    return this.get<UpiCheckout>('/api/v1/payments/upi');
+    // Membership no longer uses UPI QR. Keep this method only so any stale
+    // client bundle does not hard-fail on GET /payments/upi.
+    const cfg = await this.getPaymentConfig();
+    return {
+      upi_id: '',
+      display_name: 'Cashfree',
+      qr_code_url: null,
+      instructions: [
+        'Membership payment uses Cashfree.',
+        'Refresh this page, then click Pay Now.',
+      ],
+      amount_paise: cfg.entry_fee_paise,
+      amount_inr: cfg.entry_fee_inr,
+      currency: cfg.currency || 'INR',
+      intent_ready: false,
+      payment: null,
+    };
   }
 
   async submitUpiPayment(transactionId: string, orderId?: string): Promise<UpiPayment> {
