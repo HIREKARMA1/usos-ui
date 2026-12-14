@@ -6,26 +6,26 @@ export type Theme = typeof theme;
 export type ColorMode = 'light' | 'dark';
 
 const darkSurfaces = {
-  page: '#0b1220',
-  card: '#121a2b',
-  muted: '#1a2438',
-  soft: '#0f172a',
-  hero: 'linear-gradient(165deg, #020617 0%, #0a2550 40%, #133d7d 70%, #1b52a4 100%)',
+  page: '#14110e',
+  card: '#1c1814',
+  muted: '#2a241c',
+  soft: '#14110e',
+  hero: 'linear-gradient(165deg, #0c0a08 0%, #1c1814 45%, #2a241c 100%)',
 };
 
 const darkText = {
-  primary: '#f1f5f9',
-  secondary: '#cbd5e1',
-  muted: '#94a3b8',
-  inverse: '#0f1622',
-  link: '#60a5fa',
-  linkHover: '#93c5fd',
+  primary: '#f3eee6',
+  secondary: '#cfc6b8',
+  muted: '#a89f92',
+  inverse: '#1c2434',
+  link: '#f3eee6',
+  linkHover: '#ffffff',
 };
 
 const darkBorder = {
-  default: '#243044',
-  strong: '#334155',
-  focus: '#60a5fa',
+  default: '#3a3228',
+  strong: '#4a4034',
+  focus: '#f3eee6',
 };
 
 const darkNeutral: Record<string, string> = {
@@ -72,9 +72,9 @@ export function themeToCssVariables(t: Theme = theme, mode: ColorMode = 'light')
     '--color-brand-red': brand.red,
     '--color-brand-green': brand.green,
 
-    '--color-primary': isDark ? '#3b82f6' : t.colors.primary[500],
-    '--color-primary-hover': isDark ? '#60a5fa' : t.colors.primary[600],
-    '--color-primary-soft': isDark ? '#1e3a5f' : t.colors.primary[50],
+    '--color-primary': isDark ? '#f3eee6' : t.colors.primary[500],
+    '--color-primary-hover': isDark ? '#ffffff' : t.colors.primary[600],
+    '--color-primary-soft': isDark ? '#2a241c' : t.colors.primary[50],
     '--color-secondary': t.colors.secondary[500],
     '--color-accent-yellow': t.colors.accent.yellow,
     '--color-accent-orange': t.colors.accent.orange,
@@ -109,13 +109,16 @@ export function themeToCssVariables(t: Theme = theme, mode: ColorMode = 'light')
     '--shadow-md': shadow.md,
     '--shadow-lg': shadow.lg,
 
-    '--color-shop-bg': isDark ? '#0b1220' : '#F8F9FC',
-    '--color-shop-card': isDark ? '#121a2b' : '#ffffff',
-    '--color-shop-muted': isDark ? '#1a2438' : '#F8F9FC',
-    '--color-shop-border': isDark ? '#2a3548' : '#e5e7eb',
-    '--color-shop-text': isDark ? '#f1f5f9' : '#111827',
-    '--color-shop-muted-text': isDark ? '#94a3b8' : '#6b7280',
-    '--color-shop-icon-bg': isDark ? '#1a2438' : '#F1F2F6',
+    '--color-shop-bg': isDark ? '#14110e' : '#f6f1e8',
+    '--color-shop-card': isDark ? '#1c1814' : '#ffffff',
+    '--color-shop-muted': isDark ? '#2a241c' : '#efe8dc',
+    '--color-shop-border': isDark ? '#3a3228' : '#e6dfd4',
+    '--color-shop-text': isDark ? '#f3eee6' : '#1c2434',
+    '--color-shop-muted-text': isDark ? '#a89f92' : '#5c6570',
+    '--color-shop-icon-bg': isDark ? '#2a241c' : '#efe8dc',
+    '--color-shop-accent': isDark ? '#f3eee6' : '#1c2434',
+    '--color-shop-accent-hover': isDark ? '#ffffff' : '#121820',
+    '--color-shop-link': isDark ? '#f3eee6' : '#1c2434',
 
     '--gradient-brand-stripe': `linear-gradient(90deg, ${brand.blue} 0%, ${brand.sky} 20%, ${brand.yellow} 40%, ${brand.orange} 60%, ${brand.red} 80%, ${brand.green} 100%)`,
   };

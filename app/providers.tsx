@@ -29,7 +29,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const inner = (
     <ThemeProvider>
       <LocaleContext.Provider value={localeValue}>
-        <div className="min-h-screen bg-surface-page text-ink">
+        <div className="min-h-screen bg-[var(--color-surface-page)] text-[var(--color-ink)]">
           {children}
           <Toaster position="top-right" toastOptions={{ duration: 3500 }}>
             {(item) => <SwipeableToast toast={item} />}

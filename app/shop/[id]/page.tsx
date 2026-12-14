@@ -13,8 +13,6 @@ import { api } from '@/lib/api';
 import { formatCurrency } from '@/lib/format';
 import { useAuth } from '@/hooks/useAuth';
 
-const PURPLE = '#5B5CE2';
-
 type TabKey = 'description' | 'ingredients' | 'reviews';
 
 const DEFAULT_FEATURES = ['100% Natural', 'Paraben Free', 'Cruelty Free'];
@@ -102,7 +100,7 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-surface-page">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--color-shop-bg)]">
         <Spinner />
       </div>
     );
@@ -110,10 +108,10 @@ export default function ProductDetailPage() {
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-surface-page">
+      <div className="min-h-screen bg-[var(--color-shop-bg)]">
         <div className="mx-auto max-w-7xl px-4 py-10 text-center sm:px-6 lg:px-8">
-          <p className="text-ink">Product not found</p>
-          <Link href="/shop" className="mt-4 inline-block font-semibold text-[#5B5CE2]">
+          <p className="text-[var(--color-shop-text)]">Product not found</p>
+          <Link href="/shop" className="mt-4 inline-block font-semibold text-[var(--color-shop-link)]">
             Back to shop
           </Link>
         </div>
@@ -124,35 +122,35 @@ export default function ProductDetailPage() {
   const mainImage = thumbs[activeThumb] || product.image_url;
 
   return (
-    <div className="min-h-screen bg-surface-page text-ink">
+    <div className="min-h-screen bg-[var(--color-shop-bg)] text-[var(--color-shop-text)]">
       {/* Header */}
-      <header className="border-b border-line bg-surface-card">
+      <header className="border-b border-[var(--color-shop-border)] bg-[var(--color-shop-bg)]/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-          <BrandLogo showFull={false} className="[&_span]:!text-base [&_span]:!font-extrabold" />
-          <h1 className="flex-1 font-display text-lg font-bold text-[#3D2E8A] dark:text-[#A5B4FC] sm:text-xl">
+          <BrandLogo showFull={false} className="[&_span]:!text-base [&_span]:!font-extrabold [&_span]:!text-[var(--color-shop-text)]" />
+          <h1 className="flex-1 font-display text-lg font-bold text-[var(--color-shop-text)] sm:text-xl">
             Product Details
           </h1>
-          <ThemeToggle />
+          <ThemeToggle className="rounded-full border-[var(--color-shop-border)] bg-transparent hover:bg-white" />
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
         {/* Breadcrumbs */}
-        <nav className="mb-5 text-sm text-[#8B93B0] sm:mb-7" aria-label="Breadcrumb">
+        <nav className="mb-5 text-sm text-[var(--color-shop-muted-text)] sm:mb-7" aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>
-              <Link href="/" className="hover:text-[#5B5CE2]">
+              <Link href="/" className="hover:text-[var(--color-shop-accent)]">
                 Home
               </Link>
             </li>
             <li aria-hidden>/</li>
             <li>
-              <Link href="/shop" className="hover:text-[#5B5CE2]">
+              <Link href="/shop" className="hover:text-[var(--color-shop-accent)]">
                 Shop
               </Link>
             </li>
             <li aria-hidden>/</li>
-            <li className="truncate font-medium text-[#5B5CE2]">{product.name}</li>
+            <li className="truncate font-medium text-[var(--color-shop-accent)]">{product.name}</li>
           </ol>
         </nav>
 
@@ -160,7 +158,7 @@ export default function ProductDetailPage() {
         <div className="grid gap-8 lg:grid-cols-2 lg:gap-6">
           {/* Gallery */}
           <div>
-            <div className="overflow-hidden rounded-2xl bg-surface-muted">
+            <div className="overflow-hidden rounded-2xl bg-[var(--color-shop-muted)]">
               {mainImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -169,7 +167,7 @@ export default function ProductDetailPage() {
                   className="aspect-square w-full object-contain p-6 sm:p-10"
                 />
               ) : (
-                <div className="flex aspect-square items-center justify-center text-ink-muted">No image</div>
+                <div className="flex aspect-square items-center justify-center text-[var(--color-shop-muted-text)]">No image</div>
               )}
             </div>
             {thumbs.length > 0 ? (
@@ -179,8 +177,8 @@ export default function ProductDetailPage() {
                     key={`${src}-${i}`}
                     type="button"
                     onClick={() => setActiveThumb(i)}
-                    className={`h-16 w-16 overflow-hidden rounded-xl border-2 bg-surface-muted sm:h-20 sm:w-20 ${
-                      activeThumb === i ? 'border-[#5B5CE2]' : 'border-line'
+                    className={`h-16 w-16 overflow-hidden rounded-xl border-2 bg-[var(--color-shop-muted)] sm:h-20 sm:w-20 ${
+                      activeThumb === i ? 'border-[var(--color-shop-accent)]' : 'border-[var(--color-shop-border)]'
                     }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -193,14 +191,14 @@ export default function ProductDetailPage() {
 
           {/* Info */}
           <div>
-            <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#3D2E8A] dark:text-[#A5B4FC] sm:text-3xl md:text-4xl">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-[var(--color-shop-text)] sm:text-3xl md:text-4xl">
               {product.name}
             </h2>
 
-            <p className="mt-3 text-2xl font-bold text-ink sm:text-3xl">
+            <p className="mt-3 text-2xl font-bold text-[var(--color-shop-text)] sm:text-3xl">
               {formatCurrency(product.price_inr)}
             </p>
-            <p className="mt-1 text-sm text-ink-muted sm:text-base">
+            <p className="mt-1 text-sm text-[var(--color-shop-muted-text)] sm:text-base">
               Earn {product.points_per_unit} Points
             </p>
 
@@ -214,14 +212,14 @@ export default function ProductDetailPage() {
                   />
                 ))}
               </div>
-              <span className="text-sm text-ink-secondary">4.6 (70 reviews)</span>
+              <span className="text-sm text-[var(--color-shop-muted-text)]">4.6 (70 reviews)</span>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-ink-secondary sm:text-[0.95rem]">{shortDescription}</p>
+            <p className="mt-4 text-sm leading-relaxed text-[var(--color-shop-muted-text)] sm:text-[0.95rem]">{shortDescription}</p>
 
             <ul className="mt-5 space-y-2.5">
               {DEFAULT_FEATURES.map((f) => (
-                <li key={f} className="flex items-center gap-2.5 text-sm text-ink sm:text-[0.95rem]">
+                <li key={f} className="flex items-center gap-2.5 text-sm text-[var(--color-shop-text)] sm:text-[0.95rem]">
                   <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
                     <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
@@ -232,25 +230,25 @@ export default function ProductDetailPage() {
 
             {/* Quantity */}
             <div className="mt-7">
-              <p className="mb-2 text-sm font-semibold text-ink">Quantity</p>
-              <div className="inline-flex items-center overflow-hidden rounded-xl border border-line bg-surface-card">
+              <p className="mb-2 text-sm font-semibold text-[var(--color-shop-text)]">Quantity</p>
+              <div className="inline-flex items-center overflow-hidden rounded-xl border border-[var(--color-shop-border)] bg-[var(--color-shop-card)]">
                 <button
                   type="button"
                   onClick={() => changeQty(-1)}
                   disabled={qty <= 1}
-                  className="inline-flex h-11 w-11 items-center justify-center text-ink transition hover:bg-surface-muted disabled:opacity-40"
+                  className="inline-flex h-11 w-11 items-center justify-center text-[var(--color-shop-text)] transition hover:bg-[var(--color-shop-muted)] disabled:opacity-40"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
-                <span className="flex h-11 min-w-[3rem] items-center justify-center border-x border-line text-sm font-semibold text-ink">
+                <span className="flex h-11 min-w-[3rem] items-center justify-center border-x border-[var(--color-shop-border)] text-sm font-semibold text-[var(--color-shop-text)]">
                   {qty}
                 </span>
                 <button
                   type="button"
                   onClick={() => changeQty(1)}
                   disabled={qty >= (product.stock_count || 1)}
-                  className="inline-flex h-11 w-11 items-center justify-center text-ink transition hover:bg-surface-muted disabled:opacity-40"
+                  className="inline-flex h-11 w-11 items-center justify-center text-[var(--color-shop-text)] transition hover:bg-[var(--color-shop-muted)] disabled:opacity-40"
                   aria-label="Increase quantity"
                 >
                   <Plus className="h-4 w-4" />
@@ -259,7 +257,7 @@ export default function ProductDetailPage() {
               {product.stock_count < 1 ? (
                 <p className="mt-2 text-sm text-red-500">Out of stock</p>
               ) : (
-                <p className="mt-2 text-xs text-gray-400">{product.stock_count} in stock</p>
+                <p className="mt-2 text-xs text-[var(--color-shop-muted-text)]">{product.stock_count} in stock</p>
               )}
             </div>
 
@@ -269,8 +267,7 @@ export default function ProductDetailPage() {
                 type="button"
                 onClick={addToCart}
                 disabled={product.stock_count < 1 || adding}
-                className="w-full rounded-xl px-5 py-3.5 text-sm font-semibold text-white shadow-none transition hover:opacity-95 disabled:opacity-50"
-                style={{ background: `linear-gradient(180deg, #6B6CF0 0%, ${PURPLE} 100%)` }}
+                className="w-full rounded-full bg-[var(--color-shop-accent)] px-5 py-3.5 text-sm font-semibold text-white shadow-none transition hover:bg-[var(--color-shop-accent-hover)] disabled:opacity-50"
               >
                 {adding ? 'Please wait…' : 'Add to Cart'}
               </button>
@@ -278,7 +275,7 @@ export default function ProductDetailPage() {
                 type="button"
                 onClick={buyNow}
                 disabled={product.stock_count < 1 || adding}
-                className="w-full rounded-xl border-2 border-[#5B5CE2] bg-surface-card px-5 py-3.5 text-sm font-semibold text-[#5B5CE2] transition hover:bg-[#5B5CE2]/10 disabled:opacity-50"
+                className="w-full rounded-full border-2 border-[var(--color-shop-accent)] bg-[var(--color-shop-card)] px-5 py-3.5 text-sm font-semibold text-[var(--color-shop-accent)] transition hover:bg-[var(--color-shop-muted)] disabled:opacity-50"
               >
                 Buy Now
               </button>
@@ -287,8 +284,8 @@ export default function ProductDetailPage() {
         </div>
 
         {/* Tabs */}
-        <div className="mt-10 border-t border-line pt-6 sm:mt-14 sm:pt-8">
-          <div className="flex gap-6 overflow-x-auto border-b border-line sm:gap-8" role="tablist">
+        <div className="mt-10 border-t border-[var(--color-shop-border)] pt-6 sm:mt-14 sm:pt-8">
+          <div className="flex gap-6 overflow-x-auto border-b border-[var(--color-shop-border)] sm:gap-8" role="tablist">
             {(
               [
                 { key: 'description' as const, label: 'Description' },
@@ -304,8 +301,8 @@ export default function ProductDetailPage() {
                 onClick={() => setTab(t.key)}
                 className={`shrink-0 border-b-2 pb-3 text-sm font-semibold transition sm:text-base ${
                   tab === t.key
-                    ? 'border-[#5B5CE2] text-[#5B5CE2]'
-                    : 'border-transparent text-ink-muted hover:text-ink'
+                    ? 'border-[var(--color-shop-accent)] text-[var(--color-shop-accent)]'
+                    : 'border-transparent text-[var(--color-shop-muted-text)] hover:text-[var(--color-shop-text)]'
                 }`}
               >
                 {t.label}
@@ -360,7 +357,7 @@ export default function ProductDetailPage() {
         </div>
       </main>
 
-      <PublicFooter />
+      <PublicFooter variant="store" />
     </div>
   );
 }

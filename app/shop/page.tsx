@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { ChevronDown, Search, ShoppingCart, User } from 'lucide-react';
 import { BrandLogo } from '@/components/layout/BrandLogo';
 import { PublicFooter } from '@/components/layout/PublicShell';
@@ -74,6 +75,7 @@ function countCartUnits(cart: { items?: Array<{ quantity?: number }> } | null | 
 
 export default function ShopPage() {
   const { user, loading: authLoading } = useAuth();
+  const searchParams = useSearchParams();
   const activationCopy = useContent('dashboard').activation;
   const [needsRepurchase, setNeedsRepurchase] = useState(false);
   const [remainingPaise, setRemainingPaise] = useState(0);
@@ -86,6 +88,11 @@ export default function ShopPage() {
   const [headerHeight, setHeaderHeight] = useState(0);
   const cartSyncRef = useRef(0);
   const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const q = searchParams.get('q');
+    if (q) setSearchQuery(q);
+  }, [searchParams]);
 
   useEffect(() => {
     api
@@ -163,7 +170,14 @@ export default function ShopPage() {
   const navCategories = useMemo(() => ['All', ...productCategories], [productCategories]);
 
   useEffect(() => {
-    if (activeCategory === 'All') return;
+    const fromQuery = searchParams.get('category');
+    if (fromQuery && productCategories.includes(fromQuery)) {
+      setActiveCategory(fromQuery);
+    }
+  }, [productCategories, searchParams]);
+
+  useEffect(() => {
+    if (activeCategory === 'All' || productCategories.length === 0) return;
     if (!productCategories.includes(activeCategory)) {
       setActiveCategory('All');
     }
@@ -266,7 +280,7 @@ export default function ShopPage() {
       {/* Header */}
       <header
         ref={headerRef}
-        className="sticky top-0 z-40 border-b border-[var(--color-shop-border)] bg-[var(--color-shop-card)]"
+        className="sticky top-0 z-40 border-b border-[var(--color-shop-border)] bg-[var(--color-shop-bg)]/95 backdrop-blur"
       >
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:gap-8 lg:px-8 lg:py-3.5">
           <div className="flex shrink-0 items-center justify-between gap-3">
@@ -284,7 +298,7 @@ export default function ShopPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search products..."
-              className="h-11 w-full rounded-full border border-[var(--color-shop-border)] bg-[var(--color-shop-card)] py-2 pl-11 pr-4 text-sm text-[var(--color-shop-text)] placeholder:text-[var(--color-shop-muted-text)] outline-none transition focus:border-[#5B5CE2]/50 focus:ring-2 focus:ring-[#5B5CE2]/15"
+              className="h-11 w-full rounded-full border border-[var(--color-shop-border)] bg-[var(--color-shop-card)] py-2 pl-11 pr-4 text-sm text-[var(--color-shop-text)] placeholder:text-[var(--color-shop-muted-text)] outline-none transition focus:border-[var(--color-shop-accent)]/40 focus:ring-2 focus:ring-[var(--color-shop-accent)]/15"
             />
           </div>
 
@@ -328,7 +342,7 @@ export default function ShopPage() {
                 id="shop-sort"
                 value={sortLabel}
                 onChange={(e) => setSortLabel(e.target.value as SortOption)}
-                className="h-10 appearance-none rounded-full border border-[var(--color-shop-border)] bg-[var(--color-shop-card)] py-2 pl-4 pr-9 text-sm font-medium text-[var(--color-shop-text)] outline-none transition focus:border-[#5B5CE2]/50 focus:ring-2 focus:ring-[#5B5CE2]/15"
+                className="h-10 appearance-none rounded-full border border-[var(--color-shop-border)] bg-[var(--color-shop-card)] py-2 pl-4 pr-9 text-sm font-medium text-[var(--color-shop-text)] outline-none transition focus:border-[var(--color-shop-accent)]/40 focus:ring-2 focus:ring-[var(--color-shop-accent)]/15"
               >
                 <option value="Popular">Sort: Popular</option>
                 <option value="Price: Low to High">Sort: Price: Low to High</option>
@@ -355,7 +369,7 @@ export default function ShopPage() {
                 setActiveCategory('All');
                 setSortLabel('Popular');
               }}
-              className="mt-4 inline-flex rounded-xl border-2 border-[#5B5CE2] px-4 py-2 text-sm font-semibold text-[#5B5CE2] transition hover:bg-[#5B5CE2] hover:text-white"
+              className="mt-4 inline-flex rounded-full border-2 border-[var(--color-shop-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-shop-accent)] transition hover:bg-[var(--color-shop-accent)] hover:text-white"
             >
               Clear filters
             </button>
@@ -404,7 +418,7 @@ export default function ShopPage() {
                       type="button"
                       onClick={() => addToCart(p.id)}
                       disabled={p.stock_count < 1}
-                      className="w-full rounded-xl border-2 border-[#5B5CE2] bg-[var(--color-shop-card)] px-3 py-2 text-xs font-semibold text-[#5B5CE2] transition hover:bg-[#5B5CE2] hover:text-white disabled:pointer-events-none disabled:opacity-50 sm:px-4 sm:py-2.5 sm:text-sm"
+                      className="w-full rounded-full border-2 border-[var(--color-shop-accent)] bg-[var(--color-shop-card)] px-3 py-2 text-xs font-semibold text-[var(--color-shop-accent)] transition hover:bg-[var(--color-shop-accent)] hover:text-white disabled:pointer-events-none disabled:opacity-50 sm:px-4 sm:py-2.5 sm:text-sm"
                     >
                       {p.stock_count < 1 ? 'Out of stock' : 'Add to Cart'}
                     </button>
@@ -416,7 +430,7 @@ export default function ShopPage() {
         )}
         </div>
       </main>
-      <PublicFooter />
+      <PublicFooter variant="store" />
     </div>
   );
 }

@@ -1,202 +1,419 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { ArrowRight, Network, Wallet, ShieldCheck, Gift, Languages, BadgeCheck } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+import { ProductArt } from '@/components/landing/ProductArt';
+import {
+  bestSellerIds,
+  productById,
+  shopCategories,
+  storeProducts,
+  type ProductId,
+} from '@/components/landing/catalog';
 import { PublicFooter, PublicHeader } from '@/components/layout/PublicShell';
-import { Button } from '@/components/ui/Button';
-import { useContent } from '@/hooks/useContent';
-import { useAuth } from '@/hooks/useAuth';
-import { postAuthPath } from '@/lib/access';
 import { api } from '@/lib/api';
-import type { PackagePlan } from '@/types';
+import { useAuth } from '@/hooks/useAuth';
 
-const featureIcons = [Network, Wallet, Gift, ShieldCheck, BadgeCheck, Languages];
+type LiveProduct = {
+  id: string;
+  name: string;
+  description?: string;
+  sku?: string;
+  stock_count?: number;
+};
+
+function scrollToId(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function countCartUnits(cart: { items?: Array<{ quantity?: number }> } | null | undefined) {
+  return (cart?.items || []).reduce((sum, i) => sum + (Number(i.quantity) || 0), 0);
+}
+
+function shopHref(query?: string) {
+  if (!query?.trim()) return '/shop';
+  return `/shop?q=${encodeURIComponent(query.trim())}`;
+}
+
+function findLiveMatch(live: LiveProduct[], needle: string) {
+  const q = needle.trim().toLowerCase();
+  if (!q) return undefined;
+  return (
+    live.find((p) => p.name.toLowerCase() === q) ||
+    live.find((p) => p.name.toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q)) ||
+    live.find((p) => (p.description || '').toLowerCase().includes(q))
+  );
+}
 
 export default function LandingPage() {
-  const landing = useContent('landing');
-  const packages = useContent('packages');
-  const common = useContent('common');
-  const { user, isAuthenticated } = useAuth();
-  const dash = user ? postAuthPath(user) : '/user';
-  const [livePackages, setLivePackages] = useState<PackagePlan[] | null>(null);
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+  const [filter, setFilter] = useState<ProductId[] | null>(null);
+  const [email, setEmail] = useState('');
+  const [joined, setJoined] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
+  const [liveProducts, setLiveProducts] = useState<LiveProduct[]>([]);
+  const [addingId, setAddingId] = useState<ProductId | null>(null);
+  const cartSyncRef = useRef(0);
+
+  const visible = useMemo(
+    () => (filter ? storeProducts.filter((item) => filter.includes(item.id)) : storeProducts),
+    [filter]
+  );
 
   useEffect(() => {
     api
-      .getPackages()
-      .then(setLivePackages)
-      .catch(() => setLivePackages(null));
+      .getShopProducts()
+      .then((rows) => setLiveProducts(Array.isArray(rows) ? rows : []))
+      .catch(() => setLiveProducts([]));
   }, []);
 
-  const packageCards = livePackages && livePackages.length ? livePackages : packages.items;
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      cartSyncRef.current += 1;
+      setCartCount(0);
+      return;
+    }
+    const syncId = ++cartSyncRef.current;
+    api
+      .getCart()
+      .then((cart) => {
+        if (syncId !== cartSyncRef.current) return;
+        setCartCount(countCartUnits(cart));
+      })
+      .catch(() => {
+        /* keep badge */
+      });
+  }, [user, authLoading]);
+
+  function showProducts(ids: ProductId[] | null) {
+    setFilter(ids);
+    requestAnimationFrame(() => scrollToId('products'));
+  }
+
+  async function refreshCartCount() {
+    const syncId = ++cartSyncRef.current;
+    try {
+      const cart = await api.getCart();
+      if (syncId !== cartSyncRef.current) return;
+      setCartCount(countCartUnits(cart));
+    } catch {
+      /* leave as-is */
+    }
+  }
+
+  async function addFeatured(id: ProductId) {
+    const featured = productById(id);
+    const match = findLiveMatch(liveProducts, featured.name) || findLiveMatch(liveProducts, id);
+
+    if (!match) {
+      toast('Opening shop to find this item');
+      router.push(shopHref(featured.name));
+      return;
+    }
+
+    if (!user) {
+      toast.error('Please log in to add items to cart');
+      window.location.href = `/login?next=/shop/${match.id}`;
+      return;
+    }
+
+    if ((match.stock_count ?? 1) < 1) {
+      toast.error('Out of stock');
+      return;
+    }
+
+    setAddingId(id);
+    try {
+      const cart = await api.getCart().catch(() => ({ items: [] as Array<{ product_id?: string; quantity?: number }> }));
+      const existing = (cart.items || []).find((i) => i.product_id === match.id);
+      const qty = (existing?.quantity || 0) + 1;
+
+      cartSyncRef.current += 1;
+      const syncId = cartSyncRef.current;
+      setCartCount((c) => c + 1);
+
+      const next = (await api.upsertCart(match.id, qty)) as {
+        items?: Array<{ quantity?: number }>;
+      };
+
+      if (syncId !== cartSyncRef.current) return;
+
+      const fromResponse = countCartUnits(next);
+      if (fromResponse > 0) setCartCount(fromResponse);
+      else await refreshCartCount();
+
+      toast.success('Added to cart');
+    } catch (e: unknown) {
+      await refreshCartCount();
+      const detail =
+        typeof e === 'object' && e && 'response' in e
+          ? (e as { response?: { data?: { detail?: string } } }).response?.data?.detail
+          : undefined;
+      toast.error(detail || 'Could not add to cart');
+    } finally {
+      setAddingId(null);
+    }
+  }
+
+  function openFeatured(id: ProductId) {
+    const featured = productById(id);
+    const match = findLiveMatch(liveProducts, featured.name) || findLiveMatch(liveProducts, id);
+    if (match) {
+      router.push(`/shop/${match.id}`);
+      return;
+    }
+    router.push(shopHref(featured.name));
+  }
+
+  function onSubscribe(event: FormEvent) {
+    event.preventDefault();
+    if (!email.trim()) return;
+    setJoined(true);
+  }
 
   return (
-    <div className="min-h-screen bg-surface-page">
-      <PublicHeader />
+    <div className="min-h-screen bg-[#f6f1e8] text-[#1c2434]">
+      <PublicHeader variant="store" cartCount={cartCount} />
 
-      <section className="hero-gradient relative overflow-hidden">
-        <div className="page-container grid items-center gap-6 py-8 lg:grid-cols-[1.1fr_0.9fr] lg:py-10">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <h1 className="font-display text-5xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-7xl">
-              {landing.hero.brand}
-            </h1>
-            <p className="mt-2 text-lg font-semibold text-white/90 sm:text-xl">{landing.hero.brandFull}</p>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-              {landing.hero.subheadline}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {isAuthenticated && user ? (
-                <Link href={dash}>
-                  <Button size="lg">
-                    {common.nav.dashboard}
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
-              ) : (
-                <>
-                  <Link href="/register">
-                    <Button size="lg">
-                      {landing.hero.ctaPrimary}
-                      <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                  <Link href="/login">
-                    <Button size="lg" variant="outline">
-                      {landing.hero.ctaSecondary}
-                    </Button>
-                  </Link>
-                </>
-              )}
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.55, delay: 0.1 }}
-            className="relative hidden min-h-[320px] rounded-2xl bg-gradient-to-br from-primary via-secondary-500 to-accent-orange p-8 text-white shadow-none lg:block"
-          >
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/80">{common.brand.tagline}</p>
-            <p className="mt-6 font-display text-4xl font-extrabold leading-tight">{landing.hero.headline}</p>
-            <div className="mt-10 grid grid-cols-2 gap-4">
-              {landing.stats.slice(0, 4).map((s: { value: string; label: string }) => (
-                <div key={s.label} className="rounded-xl bg-white/10 p-4 backdrop-blur">
-                  <p className="font-display text-2xl font-bold">{s.value}</p>
-                  <p className="mt-1 text-xs text-white/80">{s.label}</p>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <section id="features" className="page-container py-8 sm:py-10">
-        <p className="section-eyebrow">{landing.features.eyebrow}</p>
-        <h2 className="section-title mt-2">{landing.features.title}</h2>
-        <p className="mt-3 max-w-2xl text-ink-muted">{landing.features.subtitle}</p>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {landing.features.items.map((item: { title: string; description: string }, idx: number) => {
-            const Icon = featureIcons[idx % featureIcons.length];
-            return (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.05 }}
-                className="rounded-xl border border-line bg-surface-card p-5 shadow-none"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-4 font-display text-lg font-bold text-ink">{item.title}</h3>
-                <p className="mt-2 text-sm text-ink-muted">{item.description}</p>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section id="how" className="bg-surface-soft py-8 sm:py-10">
-        <div className="page-container">
-          <p className="section-eyebrow">{landing.howItWorks.eyebrow}</p>
-          <h2 className="section-title mt-2">{landing.howItWorks.title}</h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {landing.howItWorks.steps.map((step: { step: string; title: string; description: string }) => (
-              <div key={step.step} className="rounded-xl bg-surface-card p-6 shadow-none">
-                <p className="font-display text-3xl font-extrabold text-primary/20">{step.step}</p>
-                <h3 className="mt-2 font-display text-xl font-bold text-ink">{step.title}</h3>
-                <p className="mt-2 text-sm text-ink-muted">{step.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="packages" className="page-container py-8 sm:py-10">
-        <p className="section-eyebrow">{landing.packages.eyebrow}</p>
-        <h2 className="section-title mt-2">{landing.packages.title}</h2>
-        <p className="mt-3 max-w-2xl text-ink-muted">{landing.packages.subtitle}</p>
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {packageCards.map((pkg: any, idx: number) => {
-            const code = pkg.code || pkg.id;
-            const features: string[] = pkg.features || (pkg.items || []).map((i: { name: string }) => i.name);
-            return (
-            <div key={code} className="rounded-xl border border-line bg-surface-card p-6 shadow-none">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-2xl font-bold text-ink">{pkg.name}</h3>
-                  <p className="mt-1 text-sm text-ink-muted">{pkg.description}</p>
-                </div>
-                <p className="font-display text-3xl font-extrabold text-primary">₹{pkg.price}</p>
-              </div>
-              <ul className="mt-5 grid gap-2 sm:grid-cols-2">
-                {features.map((f: string) => (
-                  <li key={f} className="text-sm text-ink-secondary">
-                    • {f}
-                  </li>
-                ))}
-              </ul>
-              <Link href={`/register?package=${code}`} className="mt-6 inline-block">
-                <Button variant={idx === 1 ? 'accent' : 'primary'}>{packages.selectLabel}</Button>
-              </Link>
-            </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section id="shop" className="bg-surface-soft py-8 sm:py-10">
-        <div className="page-container">
-          <p className="section-eyebrow">Repurchase</p>
-          <h2 className="section-title mt-2">Shop products. Earn points.</h2>
-          <p className="mt-3 max-w-2xl text-ink-muted">
-            After joining with Package A or B, repurchase products anytime. Each buy earns points — redeem to
-            wallet with 50% shared with your referrer.
+      <section className="page-container grid items-center gap-10 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:py-16">
+        <div>
+          <h1 className="max-w-xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+            Everyday essentials that bring a smile home.
+          </h1>
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-[#5c6570] sm:text-lg">
+            Handloom cotton, spices, pickles, foods, and home products. Quality-checked and ready for your door.
           </p>
-          <Link href="/shop" className="mt-8 inline-block">
-            <Button size="lg" variant="accent">
-              Browse shop
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/shop"
+              className="inline-flex h-12 items-center rounded-full bg-[#1c2434] px-6 text-sm font-semibold text-white hover:bg-[#121820]"
+            >
+              Shop all products
+            </Link>
+            <a
+              href="#story"
+              className="inline-flex h-12 items-center rounded-full border border-[#1c2434] px-6 text-sm font-semibold text-[#1c2434] hover:bg-white"
+            >
+              Our story
+            </a>
+          </div>
+          <p className="mt-6 text-sm text-[#6d7580]">Quality checked · 7-day return · Delivery · Pan-India</p>
+        </div>
+        <div className="grid grid-cols-3 items-end gap-3 sm:gap-5">
+          <ProductArt id="saree" className="w-full drop-shadow-sm" />
+          <ProductArt id="pickle" className="mb-8 w-full drop-shadow-sm sm:mb-14" />
+          <ProductArt id="agarbatti" className="w-full drop-shadow-sm" />
         </div>
       </section>
 
-      <section className="bg-primary py-8 text-white">
-        <div className="page-container text-center">
-          <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{landing.cta.title}</h2>
-          <p className="mx-auto mt-3 max-w-xl text-white/80">{landing.cta.subtitle}</p>
-          <Link href="/register" className="mt-8 inline-block">
-            <Button size="lg" variant="accent">
-              {landing.cta.button}
-            </Button>
-          </Link>
+      <section className="page-container py-10 sm:py-14">
+        <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#1c2434] sm:text-4xl">
+          Shop by category
+        </h2>
+        <div className="mt-8 flex gap-5 overflow-x-auto pb-2 sm:mt-10 sm:justify-between sm:gap-3 sm:overflow-visible lg:gap-6 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {shopCategories.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              onClick={() => {
+                if (category.productIds.length) showProducts(category.productIds);
+                else router.push(shopHref(category.shopQuery));
+              }}
+              className="group flex w-[6.25rem] shrink-0 flex-col items-center text-center sm:w-auto sm:max-w-[8.5rem] sm:flex-1"
+            >
+              <span className="mx-auto block aspect-square w-full max-w-[8.5rem] overflow-hidden rounded-full transition group-hover:scale-[1.03]">
+                <ProductArt id={category.art} className="h-full w-full rounded-full" />
+              </span>
+              <span className="mt-3 text-sm font-bold leading-snug text-[#1c2434]">{category.label}</span>
+            </button>
+          ))}
         </div>
       </section>
 
-      <PublicFooter />
+      <section id="bestsellers" className="page-container scroll-mt-28 py-8 sm:py-12">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Best sellers</h2>
+            <p className="mt-2 text-[#5c6570]">The products families reorder most often.</p>
+          </div>
+          <Link href="/shop" className="hidden text-sm font-semibold text-[#1c2434] underline-offset-2 hover:underline sm:inline">
+            Shop all
+          </Link>
+        </div>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {bestSellerIds.map((id) => {
+            const product = productById(id);
+            return (
+              <article key={id} className="rounded-3xl bg-white p-3 shadow-sm ring-1 ring-[#efe8dc]">
+                <button type="button" onClick={() => openFeatured(id)} className="block w-full text-left">
+                  <ProductArt id={product.id} className="w-full rounded-2xl" />
+                </button>
+                <div className="px-2 pb-2 pt-4">
+                  <button type="button" onClick={() => openFeatured(id)} className="text-left">
+                    <h3 className="font-display text-lg font-bold hover:opacity-80">{product.name}</h3>
+                  </button>
+                  <p className="mt-1 text-sm text-[#6d7580]">{product.detail}</p>
+                  <div className="mt-4 flex items-center justify-between gap-3">
+                    <p className="text-sm font-semibold text-[#6d7580]">In shop</p>
+                    <button
+                      type="button"
+                      disabled={addingId === id}
+                      onClick={() => addFeatured(id)}
+                      className="inline-flex h-9 items-center rounded-full bg-[#1c2434] px-4 text-sm font-semibold text-white hover:bg-[#121820] disabled:opacity-60"
+                    >
+                      {addingId === id ? 'Adding…' : 'Add'}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section id="products" className="page-container scroll-mt-28 py-8 sm:py-12">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Our products</h2>
+            <p className="mt-2 max-w-xl text-[#5c6570]">
+              Cotton, spices, pickles, atta, and home products. Tap Add to buy from the live shop when available.
+            </p>
+          </div>
+          {filter ? (
+            <button
+              type="button"
+              onClick={() => setFilter(null)}
+              className="text-sm font-semibold text-[#1c2434] underline-offset-2 hover:underline"
+            >
+              Show all products
+            </button>
+          ) : (
+            <Link href="/shop" className="text-sm font-semibold text-[#1c2434] underline-offset-2 hover:underline">
+              Open full shop
+            </Link>
+          )}
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5">
+          {visible.map((product) => (
+            <article
+              id={`product-${product.id}`}
+              key={product.id}
+              className="scroll-mt-28 rounded-3xl bg-white p-3 shadow-sm ring-1 ring-[#efe8dc]"
+            >
+              <button type="button" onClick={() => openFeatured(product.id)} className="block w-full text-left">
+                <ProductArt id={product.id} className="w-full rounded-2xl" />
+              </button>
+              <div className="px-1 pb-1 pt-3">
+                <p className="text-xs text-[#6d7580]">{product.category}</p>
+                <button type="button" onClick={() => openFeatured(product.id)} className="text-left">
+                  <h3 className="mt-0.5 font-display text-base font-bold hover:opacity-80">{product.name}</h3>
+                </button>
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-[#6d7580]">In shop</p>
+                  <button
+                    type="button"
+                    disabled={addingId === product.id}
+                    onClick={() => addFeatured(product.id)}
+                    className="inline-flex h-8 items-center rounded-full bg-[#1c2434] px-3 text-xs font-semibold text-white hover:bg-[#121820] disabled:opacity-60"
+                  >
+                    {addingId === product.id ? '…' : 'Add'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="offers" className="page-container scroll-mt-28 grid gap-4 py-8 sm:py-12 lg:grid-cols-2">
+        <article className="flex min-h-[240px] flex-col justify-between rounded-3xl bg-[#1c2434] p-8 text-white">
+          <div>
+            <h2 className="font-display text-3xl font-extrabold tracking-tight">Kitchen starter combo</h2>
+            <p className="mt-3 max-w-sm text-white/80">Atta, jeera, chilli and turmeric in one pack.</p>
+          </div>
+          <div className="mt-8 flex items-end justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => showProducts(['atta', 'jeera', 'chilli', 'turmeric'])}
+              className="inline-flex h-10 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#1c2434]"
+            >
+              See the combo
+            </button>
+            <div className="flex -space-x-4">
+              <ProductArt id="atta" className="h-20 w-20" />
+              <ProductArt id="chilli" className="h-16 w-16" />
+            </div>
+          </div>
+        </article>
+        <article className="flex min-h-[240px] flex-col justify-between rounded-3xl bg-[#efe8dc] p-8 ring-1 ring-[#e6dfd4]">
+          <div>
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-[#1c2434]">New handloom cotton sarees</h2>
+            <p className="mt-3 max-w-sm text-[#5c6570]">Soft, breathable, made for the breeze.</p>
+          </div>
+          <div className="mt-8 flex items-end justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => openFeatured('saree')}
+              className="inline-flex h-10 items-center rounded-full border border-[#1c2434] px-4 text-sm font-semibold text-[#1c2434]"
+            >
+              Explore
+            </button>
+            <ProductArt id="saree" className="h-24 w-24" />
+          </div>
+        </article>
+      </section>
+
+      <section id="story" className="page-container scroll-mt-28 grid items-center gap-10 py-8 sm:py-16 lg:grid-cols-2">
+        <div className="flex aspect-[4/5] items-end justify-center overflow-hidden rounded-t-[999px] bg-[#efe8dc] sm:aspect-auto sm:h-[460px]">
+          <ProductArt id="pickle" className="mb-8 w-48" />
+        </div>
+        <div>
+          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Why we started U.S.O.S</h2>
+          <p className="mt-6 font-display text-2xl font-semibold leading-snug">
+            “We wanted every family to find good products at fair prices, and to smile when the parcel arrives.”
+          </p>
+          <p className="mt-5 max-w-xl leading-relaxed text-[#5c6570]">
+            U.S.O.S is a shop for goods families use every week. Cotton for the wardrobe, spices and atta for the
+            kitchen, and home products for the rest of the house. We pack what we would keep at home, and send it
+            across India.
+          </p>
+        </div>
+      </section>
+
+      <section className="page-container py-12 text-center sm:py-16">
+        <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Get offers before anyone else</h2>
+        <p className="mt-3 text-[#5c6570]">New products and festive offers, once a week.</p>
+        {joined ? (
+          <p className="mt-6 text-sm font-semibold">Thanks. We’ll write when there’s something new.</p>
+        ) : (
+          <form onSubmit={onSubscribe} className="mx-auto mt-6 flex max-w-md flex-col gap-2 sm:flex-row">
+            <label className="sr-only" htmlFor="offer-email">
+              Email address
+            </label>
+            <input
+              id="offer-email"
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="Email address"
+              className="h-12 flex-1 rounded-full border border-[#e6dfd4] bg-white px-5 text-sm text-[#1c2434] outline-none ring-[#1c2434] focus:ring-2"
+            />
+            <button
+              type="submit"
+              className="h-12 rounded-full bg-[#1c2434] px-6 text-sm font-semibold text-white hover:bg-[#121820]"
+            >
+              Subscribe
+            </button>
+          </form>
+        )}
+      </section>
+
+      <PublicFooter variant="store" />
     </div>
   );
 }
