@@ -128,15 +128,15 @@ export default function ShopOrderDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--color-shop-bg)]">
         <Spinner />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-surface-soft">
-      <PublicHeader />
+    <div className="min-h-screen bg-[var(--color-shop-bg)] text-[var(--color-shop-text)]">
+      <PublicHeader variant="store" />
       <main className="page-container max-w-3xl py-10">
         {!order ? (
           <Card>Order not found</Card>
@@ -307,7 +307,7 @@ export default function ShopOrderDetailPage() {
           </Card>
         )}
       </main>
-      <PublicFooter />
+      <PublicFooter variant="store" />
 
     </div>
   );

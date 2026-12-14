@@ -37,12 +37,21 @@ export const storeProducts: StoreProduct[] = [
 
 export const bestSellerIds: ProductId[] = ['saree', 'chilli', 'pickle', 'atta'];
 
-export const shopCategories: { id: string; label: string; art: ArtId; productIds: ProductId[] }[] = [
-  { id: 'agarbatti', label: 'Sweets and agarbatti', art: 'sweet', productIds: ['agarbatti'] },
-  { id: 'staples', label: 'Atta and staples', art: 'atta', productIds: ['atta'] },
-  { id: 'spices', label: 'Spices and pickles', art: 'turmeric', productIds: ['turmeric', 'chilli', 'jeera', 'pickle'] },
-  { id: 'home', label: 'Soap and home care', art: 'detergent', productIds: ['detergent'] },
-  { id: 'puja', label: 'Puja and wellness', art: 'agarbatti', productIds: ['agarbatti'] },
+/** Landing visuals + shop deep-links (search query used on /shop). */
+export const shopCategories: {
+  id: string;
+  label: string;
+  art: ArtId;
+  productIds: ProductId[];
+  shopQuery: string;
+}[] = [
+  { id: 'staples', label: 'Atta and staples', art: 'atta', productIds: ['atta'], shopQuery: 'atta' },
+  { id: 'spices', label: 'Spices', art: 'turmeric', productIds: ['turmeric', 'chilli', 'jeera'], shopQuery: 'spice' },
+  { id: 'pickles', label: 'Pickles', art: 'pickle', productIds: ['pickle'], shopQuery: 'pickle' },
+  { id: 'sweets', label: 'Sweets', art: 'sweet', productIds: [], shopQuery: 'sweet' },
+  { id: 'cotton', label: 'Cotton wear', art: 'saree', productIds: ['saree', 'tshirt'], shopQuery: 'cotton' },
+  { id: 'home', label: 'Home care', art: 'detergent', productIds: ['detergent'], shopQuery: 'home' },
+  { id: 'puja', label: 'Puja', art: 'agarbatti', productIds: ['agarbatti'], shopQuery: 'puja' },
 ];
 
 export function productById(id: ProductId) {

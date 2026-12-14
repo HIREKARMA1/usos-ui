@@ -95,7 +95,7 @@ export function ShopCategoryNav({
       <div ref={sentinelRef} className="pointer-events-none h-px w-full" aria-hidden />
 
       <nav
-        className={`shop-cat-nav sticky z-30 border-b border-[var(--color-shop-border)] bg-[var(--color-shop-card)] ${
+        className={`shop-cat-nav sticky z-30 border-b border-[var(--color-shop-border)] bg-[var(--color-shop-bg)]/95 backdrop-blur ${
           compact ? 'shop-cat-nav--compact' : ''
         }`}
         style={{ top: stickyTop }}
@@ -117,7 +117,7 @@ export function ShopCategoryNav({
                   <span className="shop-cat-nav__icon-wrap" aria-hidden>
                     <span
                       className={`shop-cat-nav__icon-bg inline-flex items-center justify-center rounded-xl ${
-                        active ? 'text-[#5B5CE2]' : 'text-[var(--color-shop-text)]'
+                        active ? 'text-[var(--color-shop-accent)]' : 'text-[var(--color-shop-text)]'
                       }`}
                     >
                       <Icon className="shop-cat-nav__icon-svg" strokeWidth={1.6} />
@@ -133,7 +133,7 @@ export function ShopCategoryNav({
                     {cat}
                   </span>
                   <span
-                    className={`shop-cat-nav__underline absolute bottom-0 left-1/2 h-[3px] w-[calc(100%-8px)] -translate-x-1/2 rounded-t-sm bg-[#5B5CE2] transition-opacity duration-200 ${
+                    className={`shop-cat-nav__underline absolute bottom-0 left-1/2 h-[3px] w-[calc(100%-8px)] -translate-x-1/2 rounded-t-sm bg-[var(--color-shop-accent)] transition-opacity duration-200 ${
                       active ? 'opacity-100' : 'opacity-0'
                     }`}
                     aria-hidden

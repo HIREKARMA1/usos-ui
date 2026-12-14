@@ -1,13 +1,13 @@
 .banner {
-  --banner-bg: #fbfcfd;
-  --banner-bg-2: #f3f6fa;
-  --banner-ink: #10182b;
-  --banner-ink-muted: #5a6478;
-  --banner-border: rgba(16, 24, 43, 0.09);
-  --banner-grid-line: rgba(16, 24, 43, 0.05);
-  --banner-accent: #2f5fe0;
-  --banner-accent-soft: rgba(47, 95, 224, 0.1);
-  --banner-accent-line: rgba(47, 95, 224, 0.3);
+  --banner-bg: #f6f1e8;
+  --banner-bg-2: #f3e7d4;
+  --banner-ink: #1c2434;
+  --banner-ink-muted: #5c6570;
+  --banner-border: rgba(28, 36, 52, 0.1);
+  --banner-grid-line: rgba(28, 36, 52, 0.06);
+  --banner-accent: #1c2434;
+  --banner-accent-soft: rgba(28, 36, 52, 0.08);
+  --banner-accent-line: rgba(28, 36, 52, 0.22);
 
   position: relative;
   width: 100%;
@@ -22,15 +22,15 @@
 }
 
 :global(html.dark) .banner {
-  --banner-bg: #10141d;
-  --banner-bg-2: #0c1017;
-  --banner-ink: #edf0f6;
-  --banner-ink-muted: #8b93a8;
+  --banner-bg: #14110e;
+  --banner-bg-2: #1c1814;
+  --banner-ink: #f3eee6;
+  --banner-ink-muted: #a89f92;
   --banner-border: rgba(255, 255, 255, 0.09);
   --banner-grid-line: rgba(255, 255, 255, 0.055);
-  --banner-accent: #6c93ff;
-  --banner-accent-soft: rgba(108, 147, 255, 0.14);
-  --banner-accent-line: rgba(108, 147, 255, 0.32);
+  --banner-accent: #f3eee6;
+  --banner-accent-soft: rgba(243, 238, 230, 0.12);
+  --banner-accent-line: rgba(243, 238, 230, 0.28);
 }
 
 .gridBg {

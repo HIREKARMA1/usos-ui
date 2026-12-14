@@ -11,7 +11,7 @@ import { api } from '@/lib/api';
 import { formatCurrency } from '@/lib/format';
 import { useAuth } from '@/hooks/useAuth';
 
-const PURPLE = '#5B5CE2';
+const ACCENT = 'var(--color-shop-accent)';
 
 export default function CartPage() {
   const { user, loading: authLoading } = useAuth();
@@ -74,14 +74,14 @@ export default function CartPage() {
 
   return (
     <div className="min-h-screen bg-[var(--color-shop-bg)]">
-      <PublicHeader />
+      <PublicHeader variant="store" />
       <main className="mx-auto w-full max-w-lg px-4 py-8 sm:px-6 sm:py-10">
         <div className="overflow-hidden rounded-[28px] border border-[var(--color-shop-border)] bg-[var(--color-shop-card)] p-5 shadow-none sm:p-7">
           {/* Header */}
           <div className="flex items-center gap-3">
             <div
               className="flex h-10 w-10 items-center justify-center rounded-xl text-lg font-bold text-white"
-              style={{ backgroundColor: PURPLE }}
+              style={{ backgroundColor: ACCENT }}
               aria-hidden
             >
               c
@@ -117,7 +117,7 @@ export default function CartPage() {
                 <Link
                   href="/shop"
                   className="rounded-xl px-4 py-2 text-sm font-semibold text-white"
-                  style={{ backgroundColor: PURPLE }}
+                  style={{ backgroundColor: ACCENT }}
                 >
                   Browse products
                 </Link>
@@ -129,7 +129,7 @@ export default function CartPage() {
               <Link
                 href="/shop"
                 className="inline-flex rounded-full px-6 py-3 text-sm font-semibold text-white"
-                style={{ backgroundColor: PURPLE }}
+                style={{ backgroundColor: ACCENT }}
               >
                 Browse products
               </Link>
@@ -235,7 +235,7 @@ export default function CartPage() {
               <Link
                 href="/shop/checkout"
                 className="mt-6 flex w-full items-center justify-center rounded-full px-5 py-3.5 text-sm font-bold text-white shadow-none transition hover:opacity-95"
-                style={{ backgroundColor: PURPLE }}
+                style={{ backgroundColor: ACCENT }}
               >
                 Proceed to Checkout
               </Link>
@@ -243,7 +243,7 @@ export default function CartPage() {
           )}
         </div>
       </main>
-      <PublicFooter />
+      <PublicFooter variant="store" />
     </div>
   );
 }

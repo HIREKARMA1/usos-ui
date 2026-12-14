@@ -32,16 +32,23 @@ export function AuthShell({ children }: { children: ReactNode }) {
 }
 
 const storeNav = [
-  { href: '/#products', label: 'Shop' },
+  { href: '/shop', label: 'Shop' },
   { href: '/#bestsellers', label: 'Best sellers' },
   { href: '/#offers', label: 'Offers' },
   { href: '/#story', label: 'Our story' },
 ];
 
-export function PublicHeader({ variant = 'app' }: { variant?: 'app' | 'store' }) {
+export function PublicHeader({
+  variant = 'app',
+  cartCount = 0,
+}: {
+  variant?: 'app' | 'store';
+  cartCount?: number;
+}) {
   const { user, loading, isAuthenticated } = useAuth();
   const accountHref = isAuthenticated && user ? postAuthPath(user) : '/login';
   const store = variant === 'store';
+  const badgeLabel = cartCount > 99 ? '99+' : String(cartCount);
 
   return (
     <header
@@ -60,23 +67,34 @@ export function PublicHeader({ variant = 'app' }: { variant?: 'app' | 'store' })
             store ? 'text-[#3d4654]' : 'text-ink-secondary'
           }`}
         >
-          {storeNav.map((item) => (
-            <a key={item.href} href={item.href} className={store ? 'hover:text-[#1c2434]' : 'hover:text-primary'}>
-              {item.label}
-            </a>
-          ))}
+          {storeNav.map((item) =>
+            item.href.startsWith('/#') ? (
+              <a key={item.href} href={item.href} className={store ? 'hover:text-[#1c2434]' : 'hover:text-primary'}>
+                {item.label}
+              </a>
+            ) : (
+              <Link key={item.href} href={item.href} className={store ? 'hover:text-[#1c2434]' : 'hover:text-primary'}>
+                {item.label}
+              </Link>
+            )
+          )}
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
-          <ThemeToggle />
+          <ThemeToggle className={store ? 'rounded-full border-[#e6dfd4] bg-transparent hover:bg-white' : undefined} />
           <LanguageSwitcher className="hidden lg:inline-flex" />
           <Link
             href="/shop/cart"
-            aria-label="Cart"
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full ${
+            aria-label={cartCount ? `Cart, ${cartCount} items` : 'Cart'}
+            className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full ${
               store ? 'text-[#1c2434] hover:bg-white' : 'text-ink hover:bg-surface-muted hover:text-primary'
             }`}
           >
             <ShoppingCart className="h-5 w-5" strokeWidth={1.75} />
+            {cartCount > 0 ? (
+              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-bold leading-none text-white">
+                {badgeLabel}
+              </span>
+            ) : null}
           </Link>
           {!loading ? (
             <Link
@@ -91,11 +109,17 @@ export function PublicHeader({ variant = 'app' }: { variant?: 'app' | 'store' })
         </div>
       </div>
       <nav className="page-container flex gap-4 overflow-x-auto pb-3 text-sm font-medium md:hidden">
-        {storeNav.map((item) => (
-          <a key={item.href} href={item.href} className="shrink-0 hover:underline">
-            {item.label}
-          </a>
-        ))}
+        {storeNav.map((item) =>
+          item.href.startsWith('/#') ? (
+            <a key={item.href} href={item.href} className="shrink-0 hover:underline">
+              {item.label}
+            </a>
+          ) : (
+            <Link key={item.href} href={item.href} className="shrink-0 hover:underline">
+              {item.label}
+            </Link>
+          )
+        )}
       </nav>
     </header>
   );
@@ -121,7 +145,7 @@ export function PublicFooter({ variant = 'app' }: { variant?: 'app' | 'store' })
           <p className={`text-sm font-semibold ${store ? 'text-[#1c2434]' : 'text-ink'}`}>Shop</p>
           <ul className={`mt-3 space-y-2 text-sm ${store ? 'text-[#5c6570]' : 'text-ink-muted'}`}>
             <li>
-              <a href="/#products">All products</a>
+              <Link href="/shop">All products</Link>
             </li>
             <li>
               <a href="/#bestsellers">Best sellers</a>

@@ -218,7 +218,7 @@ export default function CheckoutPage() {
 
   if (authLoading || !user || loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--color-shop-bg)]">
         <Spinner />
       </div>
     );
@@ -385,8 +385,8 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-soft">
-      <PublicHeader />
+    <div className="min-h-screen bg-[var(--color-shop-bg)] text-[var(--color-shop-text)]">
+      <PublicHeader variant="store" />
       <main className="page-container grid gap-6 py-10 lg:grid-cols-[1.2fr_0.8fr]">
         <Card>
           <h1 className="font-display text-2xl font-extrabold">Delivery address</h1>
@@ -439,7 +439,7 @@ export default function CheckoutPage() {
           </div>
         </Card>
       </main>
-      <PublicFooter />
+      <PublicFooter variant="store" />
     </div>
   );
 }

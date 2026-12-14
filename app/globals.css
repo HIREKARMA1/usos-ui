@@ -8,34 +8,37 @@
     --font-display: 'DM Sans', 'Inter', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
     --radius: 10px;
-    --color-surface-page: #ffffff;
+    --color-surface-page: #f6f1e8;
     --color-surface-card: #ffffff;
-    --color-surface-muted: #f6f8fb;
-    --color-surface-soft: #f6f8fb;
-    --color-ink: #0f1622;
-    --color-line: #e6e8ec;
-    --color-text-primary: #0f1622;
-    --color-text-secondary: #475569;
-    --color-text-muted: #64748b;
+    --color-surface-muted: #efe8dc;
+    --color-surface-soft: #f6f1e8;
+    --color-ink: #1c2434;
+    --color-line: #e6dfd4;
+    --color-text-primary: #1c2434;
+    --color-text-secondary: #5c6570;
+    --color-text-muted: #6d7580;
     --color-text-inverse: #ffffff;
-    --color-text-link: #1b52a4;
-    --color-text-link-hover: #174892;
-    --color-border: #e6e8ec;
-    --color-border-strong: #c5d4eb;
-    --color-border-focus: #1b52a4;
-    --color-primary: #1b52a4;
-    --color-primary-hover: #174892;
-    --color-primary-soft: #e8eef8;
-    --shadow-sm: 0 1px 2px rgba(27, 82, 164, 0.06);
-    --shadow-md: 0 4px 16px rgba(27, 82, 164, 0.1);
-    --shadow-lg: 0 12px 40px rgba(27, 82, 164, 0.14);
-    --color-shop-bg: #f8f9fc;
+    --color-text-link: #1c2434;
+    --color-text-link-hover: #121820;
+    --color-border: #e6dfd4;
+    --color-border-strong: #d9d1c5;
+    --color-border-focus: #1c2434;
+    --color-primary: #1c2434;
+    --color-primary-hover: #121820;
+    --color-primary-soft: #efe8dc;
+    --shadow-sm: 0 1px 2px rgba(28, 36, 52, 0.06);
+    --shadow-md: 0 4px 16px rgba(28, 36, 52, 0.08);
+    --shadow-lg: 0 12px 40px rgba(28, 36, 52, 0.12);
+    --color-shop-bg: #f6f1e8;
     --color-shop-card: #ffffff;
-    --color-shop-muted: #f8f9fc;
-    --color-shop-border: #e5e7eb;
-    --color-shop-text: #111827;
-    --color-shop-muted-text: #6b7280;
-    --color-shop-icon-bg: #f1f2f6;
+    --color-shop-muted: #efe8dc;
+    --color-shop-border: #e6dfd4;
+    --color-shop-text: #1c2434;
+    --color-shop-muted-text: #5c6570;
+    --color-shop-icon-bg: #efe8dc;
+    --color-shop-accent: #1c2434;
+    --color-shop-accent-hover: #121820;
+    --color-shop-link: #1c2434;
   }
 
   html {
@@ -92,7 +95,7 @@
   }
 
   ::selection {
-    background-color: rgba(0, 162, 229, 0.25);
+    background-color: rgba(28, 36, 52, 0.18);
     color: var(--color-text-primary);
   }
 
