@@ -17,8 +17,9 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'U.S.O.S | Unique Search of Smile',
-  description: 'Unique Search of Smile — network rewards platform',
+  title: 'U.S.O.S | Everyday essentials',
+  description:
+    'Shop handloom cotton, spices, pickles, atta, and home products. Quality-checked everyday essentials delivered across India.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

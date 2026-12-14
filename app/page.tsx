@@ -1,202 +1,263 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { ArrowRight, Network, Wallet, ShieldCheck, Gift, Languages, BadgeCheck } from 'lucide-react';
+import { FormEvent, useState } from 'react';
+import { ProductArt } from '@/components/landing/ProductArt';
+import { bestSellerIds, productById, shopCategories, storeProducts, type ProductId } from '@/components/landing/catalog';
 import { PublicFooter, PublicHeader } from '@/components/layout/PublicShell';
-import { Button } from '@/components/ui/Button';
-import { useContent } from '@/hooks/useContent';
-import { useAuth } from '@/hooks/useAuth';
-import { postAuthPath } from '@/lib/access';
-import { api } from '@/lib/api';
-import type { PackagePlan } from '@/types';
 
-const featureIcons = [Network, Wallet, Gift, ShieldCheck, BadgeCheck, Languages];
+function scrollToId(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 export default function LandingPage() {
-  const landing = useContent('landing');
-  const packages = useContent('packages');
-  const common = useContent('common');
-  const { user, isAuthenticated } = useAuth();
-  const dash = user ? postAuthPath(user) : '/user';
-  const [livePackages, setLivePackages] = useState<PackagePlan[] | null>(null);
+  const [filter, setFilter] = useState<ProductId[] | null>(null);
+  const [email, setEmail] = useState('');
+  const [joined, setJoined] = useState(false);
 
-  useEffect(() => {
-    api
-      .getPackages()
-      .then(setLivePackages)
-      .catch(() => setLivePackages(null));
-  }, []);
+  const visible = filter ? storeProducts.filter((item) => filter.includes(item.id)) : storeProducts;
 
-  const packageCards = livePackages && livePackages.length ? livePackages : packages.items;
+  function showProducts(ids: ProductId[] | null) {
+    setFilter(ids);
+    requestAnimationFrame(() => scrollToId('products'));
+  }
+
+  function focusProduct(id: ProductId) {
+    setFilter(null);
+    requestAnimationFrame(() => {
+      document.getElementById(`product-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+  function onSubscribe(event: FormEvent) {
+    event.preventDefault();
+    if (!email.trim()) return;
+    setJoined(true);
+  }
 
   return (
-    <div className="min-h-screen bg-surface-page">
-      <PublicHeader />
+    <div className="min-h-screen bg-[#f6f1e8] text-[#1c2434]">
+      <PublicHeader variant="store" />
 
-      <section className="hero-gradient relative overflow-hidden">
-        <div className="page-container grid items-center gap-6 py-8 lg:grid-cols-[1.1fr_0.9fr] lg:py-10">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <h1 className="font-display text-5xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-7xl">
-              {landing.hero.brand}
-            </h1>
-            <p className="mt-2 text-lg font-semibold text-white/90 sm:text-xl">{landing.hero.brandFull}</p>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-              {landing.hero.subheadline}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {isAuthenticated && user ? (
-                <Link href={dash}>
-                  <Button size="lg">
-                    {common.nav.dashboard}
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
-              ) : (
-                <>
-                  <Link href="/register">
-                    <Button size="lg">
-                      {landing.hero.ctaPrimary}
-                      <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                  <Link href="/login">
-                    <Button size="lg" variant="outline">
-                      {landing.hero.ctaSecondary}
-                    </Button>
-                  </Link>
-                </>
-              )}
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.55, delay: 0.1 }}
-            className="relative hidden min-h-[320px] rounded-2xl bg-gradient-to-br from-primary via-secondary-500 to-accent-orange p-8 text-white shadow-none lg:block"
-          >
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/80">{common.brand.tagline}</p>
-            <p className="mt-6 font-display text-4xl font-extrabold leading-tight">{landing.hero.headline}</p>
-            <div className="mt-10 grid grid-cols-2 gap-4">
-              {landing.stats.slice(0, 4).map((s: { value: string; label: string }) => (
-                <div key={s.label} className="rounded-xl bg-white/10 p-4 backdrop-blur">
-                  <p className="font-display text-2xl font-bold">{s.value}</p>
-                  <p className="mt-1 text-xs text-white/80">{s.label}</p>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <section id="features" className="page-container py-8 sm:py-10">
-        <p className="section-eyebrow">{landing.features.eyebrow}</p>
-        <h2 className="section-title mt-2">{landing.features.title}</h2>
-        <p className="mt-3 max-w-2xl text-ink-muted">{landing.features.subtitle}</p>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {landing.features.items.map((item: { title: string; description: string }, idx: number) => {
-            const Icon = featureIcons[idx % featureIcons.length];
-            return (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.05 }}
-                className="rounded-xl border border-line bg-surface-card p-5 shadow-none"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-4 font-display text-lg font-bold text-ink">{item.title}</h3>
-                <p className="mt-2 text-sm text-ink-muted">{item.description}</p>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section id="how" className="bg-surface-soft py-8 sm:py-10">
-        <div className="page-container">
-          <p className="section-eyebrow">{landing.howItWorks.eyebrow}</p>
-          <h2 className="section-title mt-2">{landing.howItWorks.title}</h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {landing.howItWorks.steps.map((step: { step: string; title: string; description: string }) => (
-              <div key={step.step} className="rounded-xl bg-surface-card p-6 shadow-none">
-                <p className="font-display text-3xl font-extrabold text-primary/20">{step.step}</p>
-                <h3 className="mt-2 font-display text-xl font-bold text-ink">{step.title}</h3>
-                <p className="mt-2 text-sm text-ink-muted">{step.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="packages" className="page-container py-8 sm:py-10">
-        <p className="section-eyebrow">{landing.packages.eyebrow}</p>
-        <h2 className="section-title mt-2">{landing.packages.title}</h2>
-        <p className="mt-3 max-w-2xl text-ink-muted">{landing.packages.subtitle}</p>
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {packageCards.map((pkg: any, idx: number) => {
-            const code = pkg.code || pkg.id;
-            const features: string[] = pkg.features || (pkg.items || []).map((i: { name: string }) => i.name);
-            return (
-            <div key={code} className="rounded-xl border border-line bg-surface-card p-6 shadow-none">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-2xl font-bold text-ink">{pkg.name}</h3>
-                  <p className="mt-1 text-sm text-ink-muted">{pkg.description}</p>
-                </div>
-                <p className="font-display text-3xl font-extrabold text-primary">₹{pkg.price}</p>
-              </div>
-              <ul className="mt-5 grid gap-2 sm:grid-cols-2">
-                {features.map((f: string) => (
-                  <li key={f} className="text-sm text-ink-secondary">
-                    • {f}
-                  </li>
-                ))}
-              </ul>
-              <Link href={`/register?package=${code}`} className="mt-6 inline-block">
-                <Button variant={idx === 1 ? 'accent' : 'primary'}>{packages.selectLabel}</Button>
-              </Link>
-            </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section id="shop" className="bg-surface-soft py-8 sm:py-10">
-        <div className="page-container">
-          <p className="section-eyebrow">Repurchase</p>
-          <h2 className="section-title mt-2">Shop products. Earn points.</h2>
-          <p className="mt-3 max-w-2xl text-ink-muted">
-            After joining with Package A or B, repurchase products anytime. Each buy earns points — redeem to
-            wallet with 50% shared with your referrer.
+      <section className="page-container grid items-center gap-10 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:py-16">
+        <div>
+          <h1 className="max-w-xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+            Everyday essentials that bring a smile home.
+          </h1>
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-[#5c6570] sm:text-lg">
+            Handloom cotton, spices, pickles, foods, and home products. Quality-checked and ready for your door.
           </p>
-          <Link href="/shop" className="mt-8 inline-block">
-            <Button size="lg" variant="accent">
-              Browse shop
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => showProducts(null)}
+              className="inline-flex h-12 items-center rounded-full bg-[#1c2434] px-6 text-sm font-semibold text-white hover:bg-[#121820]"
+            >
+              Shop all products
+            </button>
+            <a
+              href="#story"
+              className="inline-flex h-12 items-center rounded-full border border-[#1c2434] px-6 text-sm font-semibold text-[#1c2434] hover:bg-white"
+            >
+              Our story
+            </a>
+          </div>
+          <p className="mt-6 text-sm text-[#6d7580]">Quality checked · 7-day return · Delivery · Pan-India</p>
+        </div>
+        <div className="grid grid-cols-3 items-end gap-3 sm:gap-5">
+          <ProductArt id="saree" className="w-full drop-shadow-sm" />
+          <ProductArt id="pickle" className="mb-8 w-full drop-shadow-sm sm:mb-14" />
+          <ProductArt id="agarbatti" className="w-full drop-shadow-sm" />
         </div>
       </section>
 
-      <section className="bg-primary py-8 text-white">
-        <div className="page-container text-center">
-          <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{landing.cta.title}</h2>
-          <p className="mx-auto mt-3 max-w-xl text-white/80">{landing.cta.subtitle}</p>
-          <Link href="/register" className="mt-8 inline-block">
-            <Button size="lg" variant="accent">
-              {landing.cta.button}
-            </Button>
-          </Link>
+      <section className="page-container py-8 sm:py-12">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Shop by category</h2>
+            <p className="mt-2 text-[#5c6570]">From the kitchen to the puja room.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => showProducts(null)}
+            className="hidden h-10 shrink-0 items-center rounded-full border border-[#d9d1c5] bg-white px-4 text-sm font-semibold sm:inline-flex"
+          >
+            View all
+          </button>
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {shopCategories.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              onClick={() => showProducts(category.productIds)}
+              className="rounded-3xl bg-white p-3 text-left shadow-sm ring-1 ring-[#efe8dc] transition hover:-translate-y-0.5"
+            >
+              <ProductArt id={category.art} className="w-full rounded-2xl" />
+              <span className="mt-3 block px-1 text-sm font-semibold leading-snug">{category.label}</span>
+            </button>
+          ))}
         </div>
       </section>
 
-      <PublicFooter />
+      <section id="bestsellers" className="page-container scroll-mt-28 py-8 sm:py-12">
+        <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Best sellers</h2>
+        <p className="mt-2 text-[#5c6570]">The products families reorder most often.</p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {bestSellerIds.map((id) => {
+            const product = productById(id);
+            return (
+              <article key={id} className="rounded-3xl bg-white p-3 shadow-sm ring-1 ring-[#efe8dc]">
+                <ProductArt id={product.id} className="w-full rounded-2xl" />
+                <div className="px-2 pb-2 pt-4">
+                  <h3 className="font-display text-lg font-bold">{product.name}</h3>
+                  <p className="mt-1 text-sm text-[#6d7580]">{product.detail}</p>
+                  <div className="mt-4 flex items-center justify-between gap-3">
+                    <p className="text-sm font-semibold text-[#6d7580]">₹ —</p>
+                    <button
+                      type="button"
+                      onClick={() => focusProduct(product.id)}
+                      className="inline-flex h-9 items-center rounded-full bg-[#2f5bd3] px-4 text-sm font-semibold text-white hover:bg-[#244ab0]"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section id="products" className="page-container scroll-mt-28 py-8 sm:py-12">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Our products</h2>
+            <p className="mt-2 max-w-xl text-[#5c6570]">
+              Cotton, spices, pickles, atta, and home products. Prices will be added as each item is packed.
+            </p>
+          </div>
+          {filter ? (
+            <button
+              type="button"
+              onClick={() => setFilter(null)}
+              className="text-sm font-semibold text-[#2f5bd3] hover:underline"
+            >
+              Show all products
+            </button>
+          ) : null}
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5">
+          {visible.map((product) => (
+            <article
+              id={`product-${product.id}`}
+              key={product.id}
+              className="scroll-mt-28 rounded-3xl bg-white p-3 shadow-sm ring-1 ring-[#efe8dc]"
+            >
+              <ProductArt id={product.id} className="w-full rounded-2xl" />
+              <div className="px-1 pb-1 pt-3">
+                <p className="text-xs text-[#6d7580]">{product.category}</p>
+                <h3 className="mt-0.5 font-display text-base font-bold">{product.name}</h3>
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-[#6d7580]">₹ —</p>
+                  <button
+                    type="button"
+                    onClick={() => focusProduct(product.id)}
+                    className="inline-flex h-8 items-center rounded-full bg-[#2f5bd3] px-3 text-xs font-semibold text-white hover:bg-[#244ab0]"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="offers" className="page-container scroll-mt-28 grid gap-4 py-8 sm:py-12 lg:grid-cols-2">
+        <article className="flex min-h-[240px] flex-col justify-between rounded-3xl bg-[#243f86] p-8 text-white">
+          <div>
+            <h2 className="font-display text-3xl font-extrabold tracking-tight">Kitchen starter combo</h2>
+            <p className="mt-3 max-w-sm text-white/80">Atta, jeera, chilli and turmeric in one pack.</p>
+          </div>
+          <div className="mt-8 flex items-end justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => showProducts(['atta', 'jeera', 'chilli', 'turmeric'])}
+              className="inline-flex h-10 items-center rounded-full bg-white px-4 text-sm font-semibold text-[#243f86]"
+            >
+              See the combo
+            </button>
+            <div className="flex -space-x-4">
+              <ProductArt id="atta" className="h-20 w-20" />
+              <ProductArt id="chilli" className="h-16 w-16" />
+            </div>
+          </div>
+        </article>
+        <article className="flex min-h-[240px] flex-col justify-between rounded-3xl bg-[#f3e7d4] p-8">
+          <div>
+            <h2 className="font-display text-3xl font-extrabold tracking-tight">New handloom cotton sarees</h2>
+            <p className="mt-3 max-w-sm text-[#5c6570]">Soft, breathable, made for the breeze.</p>
+          </div>
+          <div className="mt-8 flex items-end justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => focusProduct('saree')}
+              className="inline-flex h-10 items-center rounded-full border border-[#1c2434] px-4 text-sm font-semibold"
+            >
+              Explore
+            </button>
+            <ProductArt id="saree" className="h-24 w-24" />
+          </div>
+        </article>
+      </section>
+
+      <section id="story" className="page-container scroll-mt-28 grid items-center gap-10 py-8 sm:py-16 lg:grid-cols-2">
+        <div className="flex aspect-[4/5] items-end justify-center overflow-hidden rounded-t-[999px] bg-[#f3e7d4] sm:aspect-auto sm:h-[460px]">
+          <ProductArt id="pickle" className="mb-8 w-48" />
+        </div>
+        <div>
+          <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Why we started U.S.O.S</h2>
+          <p className="mt-6 font-display text-2xl font-semibold leading-snug">
+            “We wanted every family to find good products at fair prices, and to smile when the parcel arrives.”
+          </p>
+          <p className="mt-5 max-w-xl leading-relaxed text-[#5c6570]">
+            U.S.O.S is a shop for goods families use every week. Cotton for the wardrobe, spices and atta for the
+            kitchen, and home products for the rest of the house. We pack what we would keep at home, and send it
+            across India.
+          </p>
+        </div>
+      </section>
+
+      <section className="page-container py-12 text-center sm:py-16">
+        <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Get offers before anyone else</h2>
+        <p className="mt-3 text-[#5c6570]">New products and festive offers, once a week.</p>
+        {joined ? (
+          <p className="mt-6 text-sm font-semibold">Thanks. We’ll write when there’s something new.</p>
+        ) : (
+          <form onSubmit={onSubscribe} className="mx-auto mt-6 flex max-w-md flex-col gap-2 sm:flex-row">
+            <label className="sr-only" htmlFor="offer-email">
+              Email address
+            </label>
+            <input
+              id="offer-email"
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="Email address"
+              className="h-12 flex-1 rounded-full border border-[#e0d8cc] bg-white px-5 text-sm outline-none ring-[#2f5bd3] focus:ring-2"
+            />
+            <button
+              type="submit"
+              className="h-12 rounded-full bg-[#1c2434] px-6 text-sm font-semibold text-white hover:bg-[#121820]"
+            >
+              Subscribe
+            </button>
+          </form>
+        )}
+      </section>
+
+      <PublicFooter variant="store" />
     </div>
   );
 }
