@@ -195,23 +195,7 @@ class ApiClient {
   }
 
   async getUpiCheckout(): Promise<UpiCheckout> {
-    // Membership no longer uses UPI QR. Keep this method only so any stale
-    // client bundle does not hard-fail on GET /payments/upi.
-    const cfg = await this.getPaymentConfig();
-    return {
-      upi_id: '',
-      display_name: 'Cashfree',
-      qr_code_url: null,
-      instructions: [
-        'Membership payment uses Cashfree.',
-        'Refresh this page, then click Pay Now.',
-      ],
-      amount_paise: cfg.entry_fee_paise,
-      amount_inr: cfg.entry_fee_inr,
-      currency: cfg.currency || 'INR',
-      intent_ready: false,
-      payment: null,
-    };
+    return this.get<UpiCheckout>('/api/v1/payments/upi');
   }
 
   async submitUpiPayment(transactionId: string, orderId?: string): Promise<UpiPayment> {
