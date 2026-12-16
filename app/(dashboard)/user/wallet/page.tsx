@@ -24,7 +24,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { useAuth } from '@/hooks/useAuth';
 import { useContent } from '@/hooks/useContent';
 import { api } from '@/lib/api';
-import { ACTIVATION_REQUIRED_MESSAGE, apiErrorMessage, canAccessRewards } from '@/lib/access';
+import { WITHDRAW_ACTIVATION_MESSAGE, apiErrorMessage, canAccessRewards } from '@/lib/access';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import type { Transaction, TransactionType } from '@/types';
@@ -122,7 +122,7 @@ export default function WalletPage() {
 
   async function onWithdraw() {
     if (!rewardsOpen) {
-      toast.error(ACTIVATION_REQUIRED_MESSAGE);
+      toast.error(WITHDRAW_ACTIVATION_MESSAGE);
       return;
     }
     if (!hasBank) {
@@ -182,6 +182,9 @@ export default function WalletPage() {
             <p className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               {balanceVisible ? formatWalletAmount(balance) : '••••••'}
             </p>
+            {!rewardsOpen && balance > 0 ? (
+              <p className="mt-2 max-w-md text-xs text-white/70">{WITHDRAW_ACTIVATION_MESSAGE}</p>
+            ) : null}
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -195,10 +198,9 @@ export default function WalletPage() {
             <Button
               variant="outline"
               className="border-0 bg-white font-semibold text-primary-900 hover:bg-white/90"
-              disabled={!rewardsOpen}
               onClick={() => {
                 if (!rewardsOpen) {
-                  toast.error(ACTIVATION_REQUIRED_MESSAGE);
+                  toast.error(WITHDRAW_ACTIVATION_MESSAGE);
                   return;
                 }
                 setShowWithdraw(true);

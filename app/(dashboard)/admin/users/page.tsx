@@ -170,8 +170,8 @@ function exportUsers(
     'Status',
     'Reason',
     'Initial payment',
-    'Monthly eligible',
-    'Threshold',
+    'Monthly eligible points',
+    'Threshold points',
     'Joined',
   ];
   const escape = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
@@ -199,8 +199,8 @@ function exportUsers(
         statusLabels[u.status] || u.status,
         u.statusReason || '',
         u.initialPaymentStatus || '',
-        (u.monthlyEligiblePaise || 0) / 100,
-        (u.monthlyThresholdPaise || 0) / 100,
+        u.monthlyEligiblePoints || 0,
+        u.monthlyThresholdPoints || 0,
         formatDate(u.joinedAt),
       ]
         .map(escape)
