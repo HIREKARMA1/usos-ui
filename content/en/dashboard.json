@@ -146,7 +146,7 @@
   },
   "referrals": {
     "title": "Referrals",
-    "subtitle": "Refer as many members as you like. The first 4 who activate within 7 days of joining unlock SMART.",
+    "subtitle": "Refer as many members as you like. Your 7-day window starts when your first referral activates. The first 4 who activate within it unlock SMART.",
     "myReferralsTitle": "My Referrals",
     "slotsUsed": "{used} / {max} Slots Used",
     "yourCodeLabel": "Your referral code",
@@ -277,11 +277,11 @@
     "statusInactive": "Account Status: Inactive",
     "statusPending": "Account Status: Pending",
     "joiningMessage": "Your joining payment is not verified yet. Complete it to activate your account.",
-    "repurchaseMessage": "Your joining payment is already complete. Purchase {amount} more of eligible products this month to activate your account.",
-    "repurchaseMet": "Your eligible purchases already meet this month's requirement. Your account activates when that payment is verified.",
-    "repurchaseProgress": "Verified this month: {current} of {required}.",
+    "repurchaseMessage": "Your joining payment is already complete. Earn {amount} more points from eligible products this month to activate your account.",
+    "repurchaseMet": "Your eligible purchase points already meet this month's requirement. Your account activates when that payment is verified.",
+    "repurchaseProgress": "Verified this month: {current} of {required} points.",
     "action": "Activate Account",
     "shopBannerTitle": "Repurchase to activate your account",
-    "shopBannerBody": "Add eligible products worth at least {amount}. Your account activates after that shop payment is verified."
+    "shopBannerBody": "Add eligible products worth at least {amount} points. Your account activates after that shop payment is verified."
   }
 }

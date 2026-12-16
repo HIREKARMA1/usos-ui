@@ -5,14 +5,12 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { useContent } from '@/hooks/useContent';
 import { api } from '@/lib/api';
-import { formatCurrency } from '@/lib/format';
-
 type ActivationState = {
   display_status: string;
   needs_repurchase: boolean;
-  monthly_eligible_paise: number;
-  monthly_threshold_paise: number;
-  remaining_paise: number;
+  monthly_eligible_points: number;
+  monthly_threshold_points: number;
+  remaining_points: number;
 };
 
 function fill(template: string, values: Record<string, string>) {
@@ -45,10 +43,10 @@ export function ActivationNotice({ compact = false }: { compact?: boolean }) {
 
   const repurchase = Boolean(state?.needs_repurchase);
   const pending = state?.display_status === 'pending';
-  const remaining = formatCurrency((state?.remaining_paise || 0) / 100);
-  const current = formatCurrency((state?.monthly_eligible_paise || 0) / 100);
-  const required = formatCurrency((state?.monthly_threshold_paise || 0) / 100);
-  const met = repurchase && (state?.remaining_paise || 0) <= 0;
+  const remaining = String(state?.remaining_points || 0);
+  const current = String(state?.monthly_eligible_points || 0);
+  const required = String(state?.monthly_threshold_points || 0);
+  const met = repurchase && (state?.remaining_points || 0) <= 0;
   const message = !state
     ? ''
     : repurchase

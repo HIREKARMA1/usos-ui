@@ -399,8 +399,8 @@ class ApiClient {
         rawStatus: u.status || '',
         statusReason: u.status_reason || '',
         initialPaymentStatus: u.initial_payment_status || 'none',
-        monthlyEligiblePaise: Number(u.monthly_eligible_paise || 0),
-        monthlyThresholdPaise: Number(u.monthly_threshold_paise || 100000),
+        monthlyEligiblePoints: Number(u.monthly_eligible_points || 0),
+        monthlyThresholdPoints: Number(u.monthly_threshold_points || 100),
         monthlyPeriod: u.monthly_period || '',
         level: Number.isFinite(level) ? level : 0,
         joinedAt: u.created_at,
@@ -418,13 +418,13 @@ class ApiClient {
         display === 'active' ? 'active' : display === 'pending' ? 'pending' : 'inactive',
       statusReason: row.status_reason || '',
       initialPaymentStatus: row.initial_payment_status || 'none',
-      monthlyEligiblePaise: Number(row.monthly_eligible_paise || 0),
-      monthlyThresholdPaise: Number(row.monthly_threshold_paise || 100000),
+      monthlyEligiblePoints: Number(row.monthly_eligible_points || 0),
+      monthlyThresholdPoints: Number(row.monthly_threshold_points || 100),
       monthlyPeriod: row.monthly_period || '',
       months: (row.months || []).map((month: any) => ({
         period: month.period,
-        eligiblePaise: Number(month.eligible_paise || 0),
-        thresholdPaise: Number(month.threshold_paise || 0),
+        eligiblePoints: Number(month.eligible_points || 0),
+        thresholdPoints: Number(month.threshold_points || 0),
         exempt: Boolean(month.exempt),
         closed: Boolean(month.closed),
         outcome: month.outcome || '',
@@ -435,8 +435,8 @@ class ApiClient {
         previousStatus: event.previous_status,
         newStatus: event.new_status,
         reason: event.reason || '',
-        eligiblePaise: event.eligible_paise,
-        thresholdPaise: event.threshold_paise,
+        eligiblePoints: event.eligible_points,
+        thresholdPoints: event.threshold_points,
         source: event.source || '',
         createdAt: event.created_at,
       })),
@@ -501,9 +501,9 @@ class ApiClient {
       joining_verified: boolean;
       needs_repurchase: boolean;
       status_reason: string;
-      monthly_eligible_paise: number;
-      monthly_threshold_paise: number;
-      remaining_paise: number;
+      monthly_eligible_points: number;
+      monthly_threshold_points: number;
+      remaining_points: number;
     }>('/api/v1/auth/activation');
   }
 

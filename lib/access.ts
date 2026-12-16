@@ -5,6 +5,8 @@ export const PAYMENT_GATE_COOKIE = 'usos_payment_gate';
 export const ACTIVATION_MESSAGE =
   'Your account is ready to use. You can explore and purchase products. Activate your account to unlock reward benefits.';
 export const ACTIVATION_REQUIRED_MESSAGE = 'Activate your account to unlock reward benefits.';
+export const WITHDRAW_ACTIVATION_MESSAGE =
+  'Your reward balance is safe in your wallet. Make your account Active first, then you can withdraw.';
 
 /** True when a member still needs the activation payment. Admins are never gated. */
 export function needsActivation(user: AuthUser | null | undefined): boolean {

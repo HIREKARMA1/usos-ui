@@ -122,8 +122,8 @@ export interface AdminUserRow {
   rawStatus?: string;
   statusReason?: string;
   initialPaymentStatus?: string;
-  monthlyEligiblePaise?: number;
-  monthlyThresholdPaise?: number;
+  monthlyEligiblePoints?: number;
+  monthlyThresholdPoints?: number;
   monthlyPeriod?: string;
   level: number;
   joinedAt: string;
@@ -133,8 +133,8 @@ export interface AdminUserRow {
 
 export interface ActivationMonthRow {
   period: string;
-  eligiblePaise: number;
-  thresholdPaise: number;
+  eligiblePoints: number;
+  thresholdPoints: number;
   exempt: boolean;
   closed: boolean;
   outcome: string;
@@ -146,8 +146,8 @@ export interface ActivationHistoryEntry {
   previousStatus?: string | null;
   newStatus?: string | null;
   reason: string;
-  eligiblePaise?: number | null;
-  thresholdPaise?: number | null;
+  eligiblePoints?: number | null;
+  thresholdPoints?: number | null;
   source: string;
   createdAt: string;
 }
@@ -156,8 +156,8 @@ export interface AdminActivationDetail {
   displayStatus: AccountStatus;
   statusReason: string;
   initialPaymentStatus: string;
-  monthlyEligiblePaise: number;
-  monthlyThresholdPaise: number;
+  monthlyEligiblePoints: number;
+  monthlyThresholdPoints: number;
   monthlyPeriod?: string;
   months: ActivationMonthRow[];
   history: ActivationHistoryEntry[];

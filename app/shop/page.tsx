@@ -76,7 +76,7 @@ export default function ShopPage() {
   const { user, loading: authLoading } = useAuth();
   const activationCopy = useContent('dashboard').activation;
   const [needsRepurchase, setNeedsRepurchase] = useState(false);
-  const [remainingPaise, setRemainingPaise] = useState(0);
+  const [remainingPoints, setRemainingPoints] = useState(0);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState('All');
@@ -106,7 +106,7 @@ export default function ShopPage() {
       .then((status) => {
         if (!active) return;
         setNeedsRepurchase(Boolean(status.needs_repurchase));
-        setRemainingPaise(status.remaining_paise || 0);
+        setRemainingPoints(status.remaining_points || 0);
       })
       .catch(() => {
         if (active) setNeedsRepurchase(false);
@@ -306,11 +306,8 @@ export default function ShopPage() {
             <div className="mb-4 rounded-2xl border border-amber-300/80 bg-amber-50 px-4 py-3 text-amber-950">
               <p className="text-sm font-semibold">{activationCopy.shopBannerTitle}</p>
               <p className="mt-1 text-sm text-amber-900/90">
-                {remainingPaise > 0
-                  ? activationCopy.shopBannerBody.replaceAll(
-                      '{amount}',
-                      formatCurrency(remainingPaise / 100)
-                    )
+                {remainingPoints > 0
+                  ? activationCopy.shopBannerBody.replaceAll('{amount}', String(remainingPoints))
                   : activationCopy.repurchaseMet}
               </p>
             </div>

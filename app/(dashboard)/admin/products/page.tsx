@@ -370,7 +370,7 @@ export default function AdminProductsPage() {
                       checked={form.repurchase_eligible}
                       onChange={(e) => setForm({ ...form, repurchase_eligible: e.target.checked })}
                     />
-                    <span>Counts toward the monthly ₹1,000 repurchase</span>
+                    <span>Counts toward the monthly 100 points repurchase</span>
                   </label>
 
                   <div className="text-sm sm:col-span-2">
