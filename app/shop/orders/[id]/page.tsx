@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
 import { api } from '@/lib/api';
 import { formatCurrency, formatDate, orderStatusLabel } from '@/lib/format';
+import { startPayuPayment } from '@/lib/payu';
 import { resolveUploadUrl } from '@/lib/media';
 import { PaymentQr } from '@/components/payment/PaymentQr';
 import { ManualUpiPay } from '@/components/payment/ManualUpiPay';
@@ -70,6 +71,41 @@ export default function ShopOrderDetailPage() {
   }, [load]);
 
   useEffect(() => {
+    const result = new URLSearchParams(window.location.search).get('payment');
+    if (result === 'success') toast.success('Payment received. Thank you!');
+    if (result === 'pending') toast('Your payment is still being confirmed by PayU.');
+  }, []);
+
+  const [payuBusy, setPayuBusy] = useState(false);
+
+  async function onPayAgain() {
+    if (!id) return;
+    setPayuBusy(true);
+    try {
+      await startPayuPayment(id);
+    } catch (err: unknown) {
+      toast.error(errorDetail(err, 'Could not start payment'));
+      setPayuBusy(false);
+    }
+  }
+
+  async function onCheckPayu() {
+    if (!id) return;
+    setPayuBusy(true);
+    try {
+      const result = await api.verifyPayu(id);
+      if (result.status === 'paid') toast.success('Payment confirmed.');
+      else if (result.status === 'failed') toast.error('PayU reports this payment failed. You can pay again.');
+      else toast('PayU has not confirmed this payment yet.');
+      await load();
+    } catch (err: unknown) {
+      toast.error(errorDetail(err, 'Could not check payment status'));
+    } finally {
+      setPayuBusy(false);
+    }
+  }
+
+  useEffect(() => {
     if (!order || order.status !== 'pending_approval' || !id) return;
     const timer = window.setInterval(() => {
       void api
@@ -96,6 +132,7 @@ export default function ShopOrderDetailPage() {
   const rejected = order?.status === 'rejected';
   const paid = order?.status === 'paid' || order?.status === 'fulfilled';
   const canResubmit = rejected && !!paymentInfo;
+  const payuUnpaid = order?.payment_method === 'PAYU' && (order?.status === 'created' || order?.status === 'failed');
 
   const qrSrc = useMemo(() => resolveUploadUrl(paymentInfo?.qr_code_url), [paymentInfo?.qr_code_url]);
   const scannerReady = Boolean(qrSrc);
@@ -167,6 +204,28 @@ export default function ShopOrderDetailPage() {
             {paid ? (
               <div className="mt-5 rounded-xl border border-green/30 bg-green/10 px-4 py-3 text-sm text-green">
                 Payment approved. Points have been credited to your account.
+              </div>
+            ) : null}
+
+            {payuUnpaid ? (
+              <div className="mt-5 rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3" role="status">
+                <p className="font-semibold text-ink">Payment not completed</p>
+                <p className="mt-1 text-sm text-ink-secondary">
+                  This order is unpaid. Pay again, or check whether PayU already received your payment.
+                </p>
+                <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                  <Button className="w-full sm:w-auto" loading={payuBusy} onClick={() => void onPayAgain()}>
+                    Pay with PayU
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full sm:w-auto"
+                    disabled={payuBusy}
+                    onClick={() => void onCheckPayu()}
+                  >
+                    Check payment status
+                  </Button>
+                </div>
               </div>
             ) : null}
 

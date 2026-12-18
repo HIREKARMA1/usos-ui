@@ -1,7 +1,7 @@
 'use client';
 
-import { FormEvent, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { FormEvent, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { Spinner } from '@/components/ui/Spinner';
 import { useAuth } from '@/hooks/useAuth';
@@ -10,6 +10,7 @@ import { api } from '@/lib/api';
 import { getStoredToken } from '@/lib/auth';
 import { needsPayment, postAuthPath } from '@/lib/access';
 import { formatCurrency } from '@/lib/format';
+import { startPayuPayment } from '@/lib/payu';
 import { resolveUploadUrl } from '@/lib/media';
 import { PaymentQr } from '@/components/payment/PaymentQr';
 import { ManualUpiPay } from '@/components/payment/ManualUpiPay';
@@ -40,6 +41,17 @@ function PaymentContent() {
   const [loadError, setLoadError] = useState('');
   const [mounted, setMounted] = useState(false);
   const directUpi = useDirectUpi();
+  const search = useSearchParams();
+  const [payuMode, setPayuMode] = useState(false);
+  const [payuOrder, setPayuOrder] = useState<{
+    order_id: string;
+    amount_paise: number;
+    package_name?: string | null;
+  } | null>(null);
+  const [redirecting, setRedirecting] = useState(false);
+  const returnHandled = useRef(false);
+  // True while we confirm a payment after PayU sends the customer back here.
+  const [confirming, setConfirming] = useState(() => ['success', 'pending'].includes(search.get('payment') || ''));
 
   useEffect(() => {
     setMounted(true);
@@ -53,13 +65,30 @@ function PaymentContent() {
   const loadCheckout = useCallback(async () => {
     setLoadError('');
     try {
-      applyCheckout(await api.getUpiCheckout());
+      const config = await api.getPaymentConfig().catch(() => null);
+      if (config?.provider === 'payu') {
+        setPayuMode(true);
+        setPayuOrder(await api.createPayuMembershipOrder());
+      } else {
+        applyCheckout(await api.getUpiCheckout());
+      }
     } catch (err: unknown) {
       setLoadError(errorDetail(err, t.error));
     } finally {
       setLoadingCheckout(false);
     }
   }, [applyCheckout, t.error]);
+
+  async function onPayWithPayu() {
+    if (!payuOrder) return;
+    setRedirecting(true);
+    try {
+      await startPayuPayment(payuOrder.order_id);
+    } catch (err: unknown) {
+      toast.error(errorDetail(err, t.error));
+      setRedirecting(false);
+    }
+  }
 
   useEffect(() => {
     if (loading) return;
@@ -73,7 +102,37 @@ function PaymentContent() {
   }, [loading, user, router]);
 
   useEffect(() => {
-    if (loading || !user || !needsPayment(user)) return;
+    const result = search.get('payment');
+    if (!result || loading || !user || returnHandled.current) return;
+    returnHandled.current = true;
+    void (async () => {
+      try {
+        if (result === 'failed') {
+          toast.error('Payment failed. You can try again.');
+          return;
+        }
+        const returnedOrder = search.get('order_id');
+        if (result === 'pending' && returnedOrder) {
+          await api.verifyPayu(returnedOrder).catch(() => undefined);
+        }
+        const token = getStoredToken();
+        const me = await api.getMe();
+        if (token) loginSuccess(token, me);
+        if (!needsPayment(me)) {
+          router.replace(postAuthPath(me));
+          return;
+        }
+        toast(result === 'success' ? 'Payment received. Confirming with PayU…' : 'Payment is still being confirmed.');
+      } catch (err: unknown) {
+        toast.error(errorDetail(err, t.error));
+      } finally {
+        setConfirming(false);
+      }
+    })();
+  }, [loading, user, search, loginSuccess, router, t.error]);
+
+  useEffect(() => {
+    if (loading || !user || !needsPayment(user) || confirming) return;
     let active = true;
     api
       .getMemberActivation()
@@ -91,7 +150,7 @@ function PaymentContent() {
     return () => {
       active = false;
     };
-  }, [loading, user, loadCheckout, router]);
+  }, [loading, user, loadCheckout, router, confirming]);
 
   const orderId = checkout?.order_id || payment?.id || '';
 
@@ -175,11 +234,63 @@ function PaymentContent() {
     router.replace('/login');
   }
 
-  if (loading || !user || !needsPayment(user) || (loadingCheckout && !checkout)) {
+  if (loading || !user || !needsPayment(user) || confirming || (loadingCheckout && !checkout && !payuOrder)) {
     return (
       <div className={styles.page}>
         <div className={styles.loading}>
           <Spinner />
+        </div>
+      </div>
+    );
+  }
+
+  if (payuMode) {
+    return (
+      <div className={styles.page}>
+        <div className={styles.wrap}>
+          <div className={styles.col}>
+            <main className={styles.card}>
+              <div className={styles.main}>
+                <div className={styles.sum}>
+                  <div>
+                    <p className={styles.lbl}>{t.amountLabel || 'Total to pay'}</p>
+                    <p className={styles.amt}>
+                      {payuOrder ? formatCurrency((payuOrder.amount_paise || 0) / 100) : '—'}
+                    </p>
+                  </div>
+                  <span className={styles.tag}>{payuOrder?.package_name || '—'}</span>
+                </div>
+                <div className={styles.tear} aria-hidden="true" />
+
+                {loadError ? (
+                  <div className={`${styles.alert} ${styles.alertError}`} role="alert">
+                    <p>{loadError}</p>
+                    <button type="button" className={styles.retryBtn} onClick={() => void loadCheckout()}>
+                      {t.retry}
+                    </button>
+                  </div>
+                ) : null}
+
+                <section className={styles.verify}>
+                  <p className={styles.hint}>
+                    You will be taken to PayU&apos;s secure page to pay by card, UPI or net banking. You will come
+                    back here once the payment is confirmed.
+                  </p>
+                  <button
+                    className={styles.go}
+                    type="button"
+                    disabled={!payuOrder || redirecting}
+                    onClick={() => void onPayWithPayu()}
+                  >
+                    {redirecting ? '…' : 'Pay with PayU'}
+                  </button>
+                  <button className={styles.logout} type="button" onClick={onLogout}>
+                    {dash.topbar?.logout || t.logout}
+                  </button>
+                </section>
+              </div>
+            </main>
+          </div>
         </div>
       </div>
     );

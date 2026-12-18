@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/Spinner';
 import { api } from '@/lib/api';
 import { formatCurrency } from '@/lib/format';
+import { startPayuPayment } from '@/lib/payu';
 import { resolveUploadUrl } from '@/lib/media';
 import { PaymentQr } from '@/components/payment/PaymentQr';
 import { ManualUpiPay } from '@/components/payment/ManualUpiPay';
@@ -163,6 +164,12 @@ export default function CheckoutPage() {
     try {
       const order = await api.checkoutShop(form);
       const checkout = (order.checkout || {}) as ShopUpiCheckout;
+      if (checkout.mode === 'payu' || order.provider === 'payu') {
+        toast.success('Redirecting to PayU to complete payment…');
+        // Full-page redirect to PayU. The backend computes the amount and signs the form.
+        await startPayuPayment(order.shop_order_id || order.order_id);
+        return;
+      }
       if (checkout.mode === 'upi_qr' || order.provider === 'upi') {
         setOrderId(order.shop_order_id || order.order_id);
         setOrderStatus('created');
@@ -412,7 +419,7 @@ export default function CheckoutPage() {
               </label>
             ))}
             <Button type="submit" className="h-auto min-h-12 w-full whitespace-normal px-4 py-3 text-center leading-snug" loading={submitting} variant="accent">
-              Continue to UPI payment · {formatCurrency((cart?.total_paise || 0) / 100)}
+              Continue to payment · {formatCurrency((cart?.total_paise || 0) / 100)}
             </Button>
           </form>
         </Card>

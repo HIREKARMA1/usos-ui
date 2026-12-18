@@ -179,6 +179,32 @@ class ApiClient {
     return res.data;
   }
 
+  async getPaymentConfig(): Promise<{ provider: string; entry_fee_paise: number; currency: string }> {
+    return this.get<{ provider: string; entry_fee_paise: number; currency: string }>('/api/v1/payments/config');
+  }
+
+  async createPayuMembershipOrder() {
+    return this.post<{
+      order_id: string;
+      amount_paise: number;
+      amount_inr: number;
+      currency: string;
+      package_name?: string | null;
+    }>('/api/v1/payu/membership-order');
+  }
+
+  async initiatePayu(orderId: string) {
+    return this.post<{ action: string; params: Record<string, string> }>('/api/v1/payu/initiate', {
+      order_id: orderId,
+    });
+  }
+
+  async verifyPayu(orderId: string) {
+    return this.get<{ order_id: string; txnid: string | null; status: string }>(
+      `/api/v1/payu/verify/${orderId}`
+    );
+  }
+
   async getUpiCheckout(): Promise<UpiCheckout> {
     return this.get<UpiCheckout>('/api/v1/payments/upi');
   }
