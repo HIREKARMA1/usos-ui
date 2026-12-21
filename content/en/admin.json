@@ -423,12 +423,14 @@
     "emptyHint": "Submitted UPI payments will appear here.",
     "stats": {
       "total": "Total Payments",
+      "awaiting": "Awaiting Payment",
       "pending": "Pending Approval",
       "approved": "Approved",
       "rejected": "Rejected"
     },
     "filters": {
       "all": "All",
+      "created": "Awaiting payment",
       "pending_approval": "Pending",
       "approved": "Approved",
       "rejected": "Rejected",
@@ -496,6 +498,7 @@
     "qrSection": "Payment scanner",
     "upiConfigured": "Paying to {upi}",
     "scannerConfigured": "Payment scanner is ready",
-    "scannerRequired": "Upload a payment scanner before saving."
+    "scannerRequired": "Upload a payment scanner before saving.",
+    "awaitingMember": "Waiting for member"
   }
 }

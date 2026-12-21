@@ -423,12 +423,14 @@
     "emptyHint": "ଦାଖଲ ହୋଇଥିବା UPI ପେମେଣ୍ଟ ଏଠାରେ ଦେଖାଯିବ।",
     "stats": {
       "total": "ମୋଟ ପେମେଣ୍ଟ",
+      "awaiting": "ପେମେଣ୍ଟ ଅପେକ୍ଷା",
       "pending": "ଅନୁମୋଦନ ବାକି",
       "approved": "ଅନୁମୋଦିତ",
       "rejected": "ପ୍ରତ୍ୟାଖ୍ୟାତ"
     },
     "filters": {
       "all": "ସମସ୍ତ",
+      "created": "ପେମେଣ୍ଟ ଅପେକ୍ଷା",
       "pending_approval": "ବାକି",
       "approved": "ଅନୁମୋଦିତ",
       "rejected": "ପ୍ରତ୍ୟାଖ୍ୟାତ",
@@ -480,6 +482,7 @@
     "upiConfigured": "{upi} କୁ ପେମେଣ୍ଟ",
     "scannerConfigured": "ପେମେଣ୍ଟ ସ୍କାନର୍ ପ୍ରସ୍ତୁତ",
     "scannerRequired": "ସେଭ୍ କରିବା ପୂର୍ବରୁ ପେମେଣ୍ଟ ସ୍କାନର୍ ଅପଲୋଡ୍ କରନ୍ତୁ।",
+    "awaitingMember": "ସଦସ୍ୟଙ୍କ ପେମେଣ୍ଟ ଅପେକ୍ଷା",
     "upiId": "UPI ID",
     "displayName": "ବ୍ୟବସାୟୀ ନାମ",
     "qrUrl": "ବୈକଳ୍ପିକ ସ୍ଥିର QR",

@@ -339,7 +339,7 @@ export interface AdminPaymentList {
   total: number;
   page: number;
   page_size: number;
-  stats: { total: number; pending: number; approved: number; rejected: number };
+  stats: { total: number; awaiting?: number; pending: number; approved: number; rejected: number };
 }
 
 export interface PaymentOrder {
