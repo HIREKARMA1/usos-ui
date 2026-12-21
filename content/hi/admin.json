@@ -423,12 +423,14 @@
     "emptyHint": "जमा किए गए UPI भुगतान यहाँ दिखेंगे।",
     "stats": {
       "total": "कुल भुगतान",
+      "awaiting": "भुगतान की प्रतीक्षा",
       "pending": "स्वीकृति लंबित",
       "approved": "स्वीकृत",
       "rejected": "अस्वीकृत"
     },
     "filters": {
       "all": "सभी",
+      "created": "भुगतान की प्रतीक्षा",
       "pending_approval": "लंबित",
       "approved": "स्वीकृत",
       "rejected": "अस्वीकृत",
@@ -480,6 +482,7 @@
     "upiConfigured": "{upi} पर भुगतान",
     "scannerConfigured": "भुगतान स्कैनर तैयार है",
     "scannerRequired": "सेव करने से पहले भुगतान स्कैनर अपलोड करें।",
+    "awaitingMember": "सदस्य के भुगतान की प्रतीक्षा",
     "upiId": "UPI ID",
     "displayName": "व्यापारी नाम",
     "qrUrl": "वैकल्पिक स्थिर QR",

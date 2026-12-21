@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Hourglass,
   ImagePlus,
   IndianRupee,
   QrCode,
@@ -44,7 +45,10 @@ const controlClass =
 const iconBtnClass =
   'flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface-muted text-ink-muted transition duration-300 hover:bg-surface-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-white/60 dark:hover:bg-white/[0.08] dark:hover:text-white';
 
-type StatusFilter = 'all' | 'pending_approval' | 'approved' | 'rejected';
+type StatusFilter = 'all' | 'created' | 'pending_approval' | 'approved' | 'rejected';
+
+const STATUS_FILTERS: StatusFilter[] = ['all', 'created', 'pending_approval', 'approved', 'rejected'];
+const EMPTY_STATS = { total: 0, awaiting: 0, pending: 0, approved: 0, rejected: 0 };
 type Dialog = { type: 'approve' | 'reject'; row: AdminPaymentRow } | null;
 
 function avatarGradient(name: string) {
@@ -113,7 +117,7 @@ function StatusBadge({ status, labels }: { status: string; labels: Record<string
 }
 
 function initialPaymentStatus(value: string | null): StatusFilter {
-  return value === 'pending_approval' || value === 'approved' || value === 'rejected' ? value : 'all';
+  return STATUS_FILTERS.includes(value as StatusFilter) ? (value as StatusFilter) : 'all';
 }
 
 export default function AdminPaymentsPage() {
@@ -126,7 +130,7 @@ export default function AdminPaymentsPage() {
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<AdminPaymentRow[]>([]);
   const [total, setTotal] = useState(0);
-  const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
+  const [stats, setStats] = useState(EMPTY_STATS);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -156,7 +160,7 @@ export default function AdminPaymentsPage() {
       });
       setRows(data.items || []);
       setTotal(data.total || 0);
-      setStats(data.stats || { total: 0, pending: 0, approved: 0, rejected: 0 });
+      setStats({ ...EMPTY_STATS, ...data.stats });
     } catch (err: unknown) {
       toast.error(errorDetail(err, t.loadError));
     } finally {
@@ -182,6 +186,7 @@ export default function AdminPaymentsPage() {
 
   const filterCounts: Record<StatusFilter, number | null> = {
     all: stats.total,
+    created: stats.awaiting,
     pending_approval: stats.pending,
     approved: stats.approved,
     rejected: stats.rejected,
@@ -280,8 +285,9 @@ export default function AdminPaymentsPage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-          <KpiCard label={t.stats.total} value={stats.total} icon={IndianRupee} tone="info" />
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+          <KpiCard label={t.stats.total} value={stats.total} icon={IndianRupee} tone="default" />
+          <KpiCard label={t.stats.awaiting || 'Awaiting Payment'} value={stats.awaiting} icon={Hourglass} tone="info" />
           <KpiCard label={t.stats.pending} value={stats.pending} icon={Clock} tone="warning" />
           <KpiCard label={t.stats.approved} value={stats.approved} icon={CheckCircle2} tone="success" />
           <KpiCard label={t.stats.rejected} value={stats.rejected} icon={XCircle} tone="danger" />
@@ -307,7 +313,7 @@ export default function AdminPaymentsPage() {
                 />
               </div>
               <div className="flex flex-wrap gap-1.5 rounded-xl bg-surface-muted/70 p-1 dark:bg-white/[0.04]">
-                {(['all', 'pending_approval', 'approved', 'rejected'] as StatusFilter[]).map((key) => {
+                {STATUS_FILTERS.map((key) => {
                   const count = filterCounts[key];
                   const active = statusFilter === key;
                   return (
@@ -322,7 +328,7 @@ export default function AdminPaymentsPage() {
                           : 'text-ink-muted hover:text-ink dark:text-white/45 dark:hover:text-white/80'
                       )}
                     >
-                      {filters[key]}
+                      {filters[key] || statusLabels[key] || key}
                       {count != null ? (
                         <span
                           className={cn(
@@ -460,6 +466,10 @@ export default function AdminPaymentsPage() {
                                   {t.reject}
                                 </button>
                               </div>
+                            ) : row.status === 'created' ? (
+                              <span className="text-xs italic text-sky-700 dark:text-sky-300">
+                                {t.awaitingMember || 'Waiting for member'}
+                              </span>
                             ) : (
                               <span className="text-xs text-ink-muted dark:text-white/30">—</span>
                             )}
